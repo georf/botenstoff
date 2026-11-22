@@ -65,6 +65,9 @@ RSpec.describe 'Article files' do
 
     get article_path(article)
     expect(response.body).to include('Fassung 3', 'im Browser bearbeitet', 'Text dieser Fassung anzeigen')
+    expect(response.body).to include('Änderungen gegenüber Fassung 2 anzeigen',
+                                     '<del>Neueste Fassung</del><ins>Korrigiertx</ins>',
+                                     'Änderungen gegenüber Fassung 1 anzeigen')
   end
 
   it 'rejects empty browser versions' do

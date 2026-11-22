@@ -16,6 +16,8 @@
       .card-header.fs-5= t('.latest_file')
       .card-body
         = render 'article_files/article_file', article_file: latest, number: @article_files.size
+        = render 'article_files/changes', article_file: latest, previous: @article_files.second,
+          number: @article_files.size - 1
         = render 'article_files/content', article_file: latest
         .d-flex.flex-wrap.gap-2.mt-3
           - if can?(:create, ArticleFile) && latest.content_html.present?
@@ -28,6 +30,8 @@
         - @article_files.drop(1).each_with_index do |article_file, index|
           %li
             = render 'article_files/article_file', article_file:, number: @article_files.size - index - 1
+            = render 'article_files/changes', article_file:, previous: @article_files[index + 2],
+              number: @article_files.size - index - 2
             %details.mt-1
               %summary= t('.show_text')
               = render 'article_files/content', article_file:

@@ -143,6 +143,10 @@ de:
       version: 'Fassung %{number}'
       meta: 'von %{user} am %{time}'
       browser: im Browser bearbeitet
+    changes:
+      summary: 'Änderungen gegenüber Fassung %{number} anzeigen'
+      legend_html: '<ins>Grün</ins> = neu hinzugekommen, <del>rot durchgestrichen</del> = entfernt, … = unveränderte Absätze. Nur Textänderungen, keine Formatierung.'
+      none: Der Text ist unverändert (höchstens die Formatierung wurde geändert).
     content:
       pending: Der Text wird gerade aus der Datei übernommen. Das dauert einige Sekunden.
       reload: Seite neu laden

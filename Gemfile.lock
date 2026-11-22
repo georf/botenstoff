@@ -411,6 +411,7 @@ DEPENDENCIES
   capistrano3_featureset
   dartsass-rails
   debug
+  diff-lcs
   factory_bot_rails
   generated_schema_validations
   haml-rails

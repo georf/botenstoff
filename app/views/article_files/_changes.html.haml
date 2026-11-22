@@ -1,0 +1,11 @@
+-# Änderungen gegenüber der vorherigen Fassung (previous ist älter als article_file)
+- if previous&.content_html.present? && article_file.content_html.present?
+  - diff = ArticleText::Diff.new(previous.content_html, article_file.content_html)
+  %details.mt-2.changes
+    %summary= t('article_files.changes.summary', number:)
+    - if diff.changed?
+      %p.text-body-secondary.mt-2.mb-1
+        = t('article_files.changes.legend_html')
+      .article-text.article-diff= sanitize(diff.to_html(only_changes: true), tags: %w[p del ins], attributes: [])
+    - else
+      %p.mt-2= t('article_files.changes.none')
