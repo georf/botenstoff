@@ -57,6 +57,17 @@ RSpec.describe ArticleText do
     end
   end
 
+  describe '.remove_photo_placeholders' do
+    it 'removes old photo placeholders but keeps other instructions' do
+      html = '<p>Text</p><p><strong>[hier bitte folgendes Foto einfügen:</strong></p>' \
+             '<p>„Seite03_Beitrag2_F1_X“ bitte auf dem Foto notieren: <em>Foto: Uta</em>]</p>' \
+             '<p>[in der dritten Spalte bitte folgende Fotos einfügen: „A“ Foto: B]</p>' \
+             '<p>[folgende Termine bitte in die 1. Spalte – siehe Entwurf]</p><p>Ende</p>'
+      expect(described_class.remove_photo_placeholders(html))
+        .to eq('<p>Text</p><p>[folgende Termine bitte in die 1. Spalte – siehe Entwurf]</p><p>Ende</p>')
+    end
+  end
+
   describe '.sanitize' do
     it 'keeps the formats of the editor and removes everything else' do
       html = '<h2>Titel</h2><div>Absatz <strong>fett</strong><br>neue Zeile</div>' \

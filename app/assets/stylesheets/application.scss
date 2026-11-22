@@ -230,3 +230,10 @@ details > summary {
   min-width: 3rem;
   font-weight: 700;
 }
+
+// Zulieferung Druckerei: Dateinamen gut lesbar
+.print-files code {
+  color: $body-color;
+  font-size: 1rem;
+  word-break: break-all;
+}

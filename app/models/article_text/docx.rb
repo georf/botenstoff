@@ -1,0 +1,201 @@
+# frozen_string_literal: true
+
+# Schreibt das HTML eines Artikeltextes (ArticleText) als Word-Datei (docx) im Stil der bisherigen Zulieferungen:
+# Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz; Autorzeile (letzter kurzer, kursiver Absatz)
+# rechtsbündig; Foto-Platzhalter für die Druckerei am Ende.
+#   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam' }]
+#   ArticleText::Docx.new(html, photos:).to_s # => Binärdaten der docx
+class ArticleText::Docx
+  HEADING_COLOR = '538135'
+  PLACEHOLDER_COLOR = 'FF0000'
+  BODY_FONT = 'DejaVu Serif Condensed'
+  HEADING_FONT = 'DejaVu Sans Condensed'
+  BODY_SIZE = 19 # halbe Punkte: 9,5 pt
+  HEADING_SIZE = 32
+  PLACEHOLDER_SIZE = 20
+  MAX_AUTHOR_LENGTH = 80
+
+  Run = Data.define(:text, :bold, :italic, :color, :size, :break) do
+    def self.text(text, bold: false, italic: false, color: nil, size: nil)
+      new(text:, bold:, italic:, color:, size:, break: false)
+    end
+
+    def self.line_break = new(text: '', bold: false, italic: false, color: nil, size: nil, break: true)
+  end
+  Paragraph = Data.define(:runs, :align, :heading)
+
+  def initialize(html, photos: [])
+    @html = html.to_s
+    @photos = photos
+  end
+
+  def to_s
+    buffer = Zip::OutputStream.write_buffer do |zip|
+      {
+        '[Content_Types].xml' => content_types_xml,
+        '_rels/.rels' => rels_xml,
+        'word/_rels/document.xml.rels' => document_rels_xml,
+        'word/document.xml' => document_xml,
+        'word/styles.xml' => styles_xml,
+      }.each do |name, content|
+        zip.put_next_entry(name)
+        zip.write(content)
+      end
+    end
+    buffer.string
+  end
+
+  def paragraphs
+    @paragraphs ||= begin
+      list = text_paragraphs
+      mark_author(list)
+      list + placeholder_paragraphs
+    end
+  end
+
+  private
+
+  def text_paragraphs
+    paragraphs = Nokogiri::HTML5.fragment(@html).children.flat_map do |node|
+      next [] unless node.element?
+
+      case node.name
+      when 'h2' then [Paragraph.new(runs: [heading_run(node.text.squish)], align: 'center', heading: true)]
+      when 'ul', 'ol' then list_paragraphs(node)
+      else [Paragraph.new(runs: runs_for(node), align: 'both', heading: false)]
+      end
+    end
+    paragraphs.reject { |paragraph| paragraph.runs.all? { |run| run.text.strip.empty? && !run.break } }
+  end
+
+  def list_paragraphs(list)
+    list.css('> li').each_with_index.map do |item, index|
+      bullet = list.name == 'ol' ? "#{index + 1}. " : '• '
+      Paragraph.new(runs: [Run.text(bullet), *runs_for(item)], align: 'left', heading: false)
+    end
+  end
+
+  def runs_for(node, bold: false, italic: false)
+    node.children.flat_map do |child|
+      if child.text?
+        child.text.empty? ? [] : [Run.text(child.text.gsub(/\s+/, ' '), bold:, italic:)]
+      elsif child.name == 'br'
+        [Run.line_break]
+      elsif child.element?
+        runs_for(child, bold: bold || %w[strong b].include?(child.name),
+                        italic: italic || %w[em i].include?(child.name))
+      else
+        []
+      end
+    end
+  end
+
+  def heading_run(text) = Run.text(text, bold: true, italic: true, color: HEADING_COLOR, size: HEADING_SIZE)
+
+  # letzter Absatz ist die Autorzeile, wenn er kurz und ganz kursiv ist
+  def mark_author(list)
+    last = list.last
+    return if last.nil? || last.heading
+
+    text_runs = last.runs.reject(&:break)
+    text = text_runs.map(&:text).join.strip
+    return unless text.present? && text.length <= MAX_AUTHOR_LENGTH && text_runs.all?(&:italic)
+
+    list[-1] = last.with(align: 'right')
+  end
+
+  def placeholder_paragraphs
+    @photos.map do |photo|
+      photographer = photo[:photographer].presence || 'FOTOGRAF FEHLT'
+      runs = [
+        Run.text('[hier bitte folgendes Foto einfügen (Position siehe Entwurf):', bold: true, size: PLACEHOLDER_SIZE),
+        Run.line_break,
+        Run.text("„#{File.basename(photo[:filename], '.*')}“ ", bold: true, size: PLACEHOLDER_SIZE),
+        Run.text('bitte auf dem Foto notieren: ', bold: true, color: PLACEHOLDER_COLOR, size: PLACEHOLDER_SIZE),
+        Run.text("Foto: #{photographer}", bold: true, italic: true, color: PLACEHOLDER_COLOR, size: PLACEHOLDER_SIZE),
+        Run.text(']', bold: true, size: PLACEHOLDER_SIZE),
+      ]
+      Paragraph.new(runs:, align: 'left', heading: false)
+    end
+  end
+
+  def document_xml
+    body = paragraphs.map { |paragraph| paragraph_xml(paragraph) }.join
+    <<~XML.delete("\n")
+      <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>#{body}
+      <w:sectPr><w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="708" w:footer="708" w:gutter="0"/>
+      </w:sectPr></w:body></w:document>
+    XML
+  end
+
+  def paragraph_xml(paragraph)
+    runs = paragraph.runs.map { |run| run_xml(run, heading: paragraph.heading) }.join
+    "<w:p><w:pPr><w:jc w:val=\"#{paragraph.align}\"/></w:pPr>#{runs}</w:p>"
+  end
+
+  def run_xml(run, heading:)
+    return '<w:r><w:br/></w:r>' if run.break
+
+    properties = +''
+    font = heading ? HEADING_FONT : BODY_FONT
+    properties << %(<w:rFonts w:ascii="#{font}" w:hAnsi="#{font}" w:cs="#{font}"/>)
+    properties << '<w:b/>' if run.bold
+    properties << '<w:i/>' if run.italic
+    properties << %(<w:color w:val="#{run.color}"/>) if run.color
+    size = run.size || BODY_SIZE
+    properties << %(<w:sz w:val="#{size}"/><w:szCs w:val="#{size}"/>)
+    text = run.text.encode(xml: :text)
+    %(<w:r><w:rPr>#{properties}</w:rPr><w:t xml:space="preserve">#{text}</w:t></w:r>)
+  end
+
+  def styles_xml
+    <<~XML.delete("\n")
+      <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      <w:docDefaults><w:rPrDefault><w:rPr>
+      <w:rFonts w:ascii="#{BODY_FONT}" w:hAnsi="#{BODY_FONT}" w:cs="#{BODY_FONT}"/>
+      <w:sz w:val="#{BODY_SIZE}"/><w:szCs w:val="#{BODY_SIZE}"/><w:lang w:val="de-DE"/>
+      </w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/>
+      </w:pPr></w:pPrDefault></w:docDefaults>
+      <w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/></w:style>
+      </w:styles>
+    XML
+  end
+
+  def content_types_xml
+    <<~XML.delete("\n")
+      <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+      <Default Extension="xml" ContentType="application/xml"/>
+      <Override PartName="/word/document.xml"
+       ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+      <Override PartName="/word/styles.xml"
+       ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+      </Types>
+    XML
+  end
+
+  def document_rels_xml
+    <<~XML.delete("\n")
+      <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"
+       Target="styles.xml"/>
+      </Relationships>
+    XML
+  end
+
+  def rels_xml
+    <<~XML.delete("\n")
+      <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      <Relationship Id="rId1"
+       Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
+       Target="word/document.xml"/>
+      </Relationships>
+    XML
+  end
+end

@@ -103,6 +103,7 @@ de:
       edit: Ausgabe bearbeiten
       new_article: Neuer Artikel
       page_plan: Seitenplan
+      print_delivery: Zulieferung Druckerei
       planned: 'Seite %{page} · Beitrag %{number}'
       unplanned: noch nicht eingeplant
       empty: In dieser Ausgabe gibt es noch keine Artikel.
@@ -223,6 +224,41 @@ de:
       done: Das Bild wird jetzt auch in diesem Artikel verwendet.
     destroy:
       done: Das Bild wurde aus diesem Artikel entfernt.
+  print_delivery:
+    empty_pages: 'Noch leere Seiten: %{pages}'
+    unplanned: '„%{title}“ ist nicht im Seitenplan und wird nicht mitgeliefert.'
+    duplicate: 'Der Dateiname %{filename} kommt mehrfach vor (Kurznamen im Seitenplan prüfen).'
+    text_missing: Es wurde noch kein Text hochgeladen.
+    text_not_converted: Der Text der neuesten Fassung konnte nicht übernommen werden.
+    checklist:
+      title: 'Zulieferung %{issue} – Checkliste'
+      created: 'Erstellt am %{time} mit Botenstoff'
+      warnings: 'Bitte prüfen:'
+      page: 'Seite %{number}'
+      continued: 'Fortsetzung: %{title} (von Seite %{page})'
+      article: 'Beitrag %{number}: %{title}'
+      runs_until: 'läuft bis Seite %{page}'
+      no_text: '(kein Text)'
+      photo: 'Foto: %{photographer}'
+      photographer_missing: FOTOGRAF FEHLT
+      empty: '(leer)'
+  print_deliveries:
+    show:
+      title: 'Zulieferung Druckerei %{issue}'
+      hint: Alle Dateien für die Druckerei, benannt nach Seite und Beitrag aus dem Seitenplan.
+      contents: 'Das ZIP enthält je Beitrag den Text der neuesten Fassung als Word-Datei (mit Foto-Hinweisen für die Druckerei), die Fotos in der neuesten Version und eine Checkliste.'
+      download: ZIP für die Druckerei herunterladen
+      download_hint: Bei vielen Fotos kann das Zusammenstellen etwas dauern.
+      warnings:
+        one: 'Bitte prüfen (1 Hinweis):'
+        other: 'Bitte prüfen (%{count} Hinweise):'
+      no_warnings: Alles vollständig – keine Hinweise.
+      page_plan: Zum Seitenplan
+      page: 'Seite %{number}'
+      empty: '(leer)'
+      continued: 'Fortsetzung: %{title} (von Seite %{page})'
+      article: 'Beitrag %{number}:'
+      photo: 'Foto: %{photographer}'
   page_plans:
     show:
       title: 'Seitenplan %{issue}'

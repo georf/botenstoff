@@ -1,0 +1,53 @@
+# frozen_string_literal: true
+
+RSpec.describe ArticleText::Docx do
+  let(:html) do
+    '<h2>Laternenumzug</h2><p>Am <strong>Freitag</strong> zogen <em>alle</em> los &amp; sangen.<br>Neue Zeile</p>' \
+      '<ul><li>Eins</li></ul><ol><li>Zwei</li></ol><p><em>Erika Mustermann</em></p>'
+  end
+
+  def document_xml(data)
+    Zip::InputStream.open(StringIO.new(data)) do |zip|
+      while (entry = zip.get_next_entry)
+        return zip.read if entry.name == 'word/document.xml'
+      end
+    end
+  end
+
+  it 'builds paragraphs with heading, author and photo placeholders' do
+    docx = described_class.new(html, photos: [{ filename: 'Seite03_Beitrag2_F1_Laterne.jpg', photographer: 'Max' },
+                                              { filename: 'Seite03_Beitrag2_F2_Laterne.png', photographer: nil }])
+    paragraphs = docx.paragraphs
+    expect(paragraphs.map(&:align)).to eq(%w[center both left left right left left])
+    expect(paragraphs.first.runs.first).to have_attributes(text: 'Laternenumzug', bold: true, italic: true)
+    expect(paragraphs[1].runs.map { [it.text, it.bold, it.italic] }).to eq(
+      [['Am ', false, false], ['Freitag', true, false], [' zogen ', false, false], ['alle', false, true],
+       [' los & sangen.', false, false], ['', false, false], ['Neue Zeile', false, false]],
+    )
+    expect(paragraphs[2].runs.map(&:text).join).to eq('• Eins')
+    expect(paragraphs[3].runs.map(&:text).join).to eq('1. Zwei')
+    expect(paragraphs[5].runs.map(&:text).join).to eq(
+      '[hier bitte folgendes Foto einfügen (Position siehe Entwurf):„Seite03_Beitrag2_F1_Laterne“ ' \
+      'bitte auf dem Foto notieren: Foto: Max]',
+    )
+    expect(paragraphs[6].runs.map(&:text).join).to include('Foto: FOTOGRAF FEHLT')
+  end
+
+  it 'writes a docx that LibreOffice can read again' do
+    xml = document_xml(described_class.new(html).to_s)
+    expect(xml).to include('<w:jc w:val="center"/>', 'los &amp; sangen.', '<w:br/>')
+
+    Tempfile.create(%w[test .docx]) do |file|
+      file.binmode
+      file.write(described_class.new(html).to_s)
+      file.flush
+      back = ArticleText.convert(file.path, extension: '.docx')
+      expect(back).to start_with('<h2>Laternenumzug</h2>')
+      expect(back).to include('<strong>Freitag</strong>', '<em>Erika Mustermann</em>')
+    end
+  end
+
+  it 'does not treat long or upright last paragraphs as author' do
+    expect(described_class.new('<p>Text</p><p>Normaler Schluss</p>').paragraphs.last.align).to eq('both')
+  end
+end

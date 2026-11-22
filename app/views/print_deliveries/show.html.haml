@@ -1,0 +1,50 @@
+- content_for(:title, t('.title', issue: @issue.title))
+= render 'shared/back', path: issue_path(@issue), label: @issue.title
+%h1= t('.title', issue: @issue.title)
+%p.lead= t('.hint')
+
+.card.mb-4
+  .card-body
+    %p= t('.contents')
+    = link_to t('.download'), issue_print_delivery_path(@issue, format: :zip), class: 'btn btn-primary btn-lg',
+      data: { turbo: false }
+    %p.text-body-secondary.mt-2.mb-0= t('.download_hint')
+
+- if @print_delivery.warnings_count.positive?
+  .alert.alert-warning
+    %strong= t('.warnings', count: @print_delivery.warnings_count)
+    %ul.mb-0
+      - @print_delivery.warnings.each do |warning|
+        %li= warning
+      - @print_delivery.entries.each do |entry|
+        - entry.warnings.each do |warning|
+          %li= safe_join([link_to(entry.article.title, entry.article), ": #{warning}"])
+- else
+  .alert.alert-success= t('.no_warnings')
+
+- if can?(:update, @issue)
+  %p= link_to t('.page_plan'), issue_page_plan_path(@issue)
+
+- @print_delivery.page_plan.pages.each do |page|
+  %h2.h4.mt-4= t('.page', number: page.number)
+  - if page.empty?
+    %p.text-body-secondary= t('.empty')
+  - page.continued.each do |article|
+    %p.text-body-secondary= t('.continued', title: article.title, page: article.page_from)
+  - @print_delivery.entries.select { |entry| entry.page == page.number }.each do |entry|
+    .card.mb-3{ class: entry.warnings.any? ? 'border-warning border-2' : '' }
+      .card-header
+        %strong= t('.article', number: entry.number)
+        = link_to entry.article.title, entry.article
+      %ul.list-unstyled.card-body.mb-0.print-files
+        - if entry.text_filename
+          %li
+            %code= entry.text_filename
+        - entry.photos.each do |photo|
+          %li
+            %code= photo.filename
+            %span.text-body-secondary
+              = "– #{t('.photo', photographer: photo.photographer.presence || '–')},"
+              = "#{photo.version.width} × #{photo.version.height} px"
+        - entry.warnings.each do |warning|
+          %li.problem= "⚠ #{warning}"

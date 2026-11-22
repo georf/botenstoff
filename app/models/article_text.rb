@@ -72,6 +72,22 @@ module ArticleText
     text_blank?(result) ? nil : result
   end
 
+  # alte Foto-Platzhalter („[hier bitte folgendes Foto einfügen: … Foto: Name]“) entfernen, z. B. aus
+  # importierten Zulieferungen; sie werden für die Druckerei mit aktuellen Dateinamen neu erzeugt
+  def self.remove_photo_placeholders(html)
+    fragment = Nokogiri::HTML5.fragment(html.to_s)
+    inside = false
+    fragment.children.to_a.each do |node|
+      text = node.text.squish
+      starts = text.start_with?('[') && text.include?('Foto') && text.include?('einfügen')
+      next unless inside || starts
+
+      inside = text.exclude?(']')
+      node.remove
+    end
+    fragment.to_html.strip
+  end
+
   def self.text_blank?(html)
     Nokogiri::HTML5.fragment(html.to_s).text.strip.empty?
   end

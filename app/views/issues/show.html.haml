@@ -7,6 +7,7 @@
       = link_to t('.edit'), edit_issue_path(@issue), class: 'btn btn-outline-primary'
     - if can?(:update, @issue)
       = link_to t('.page_plan'), issue_page_plan_path(@issue), class: 'btn btn-outline-primary'
+    = link_to t('.print_delivery'), issue_print_delivery_path(@issue), class: 'btn btn-outline-primary'
     - if can?(:create, Article)
       = link_to t('.new_article'), new_issue_article_path(@issue), class: 'btn btn-primary btn-lg'
 - if @issue.published_on

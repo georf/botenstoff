@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :issues, except: :destroy do
     resources :articles, only: %i[new create]
     resource :page_plan, only: %i[show update], path: 'seitenplan'
+    resource :print_delivery, only: :show, path: 'druckerei'
   end
   resources :articles, only: %i[show edit update] do
     patch :move, on: :member
