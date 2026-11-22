@@ -31,6 +31,13 @@ RSpec.describe ArticleText do
     end
   end
 
+  describe '.soffice_path' do
+    it 'falls back to soffice when not configured' do
+      allow(Rails.configuration.x).to receive(:soffice_path).and_return(ActiveSupport::OrderedOptions.new)
+      expect(described_class.soffice_path).to eq('soffice')
+    end
+  end
+
   describe '.from_libreoffice_html' do
     it 'keeps lists and drops fonts, colors and images' do
       html = <<~HTML

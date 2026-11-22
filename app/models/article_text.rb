@@ -26,9 +26,14 @@ module ArticleText
     end
   end
 
+  # config.x liefert für nicht gesetzte Werte ein leeres OrderedOptions (z. B. ohne Neustart nach Konfig-Änderung)
+  def self.soffice_path
+    Rails.configuration.x.soffice_path.presence || 'soffice'
+  end
+
   def self.run_libreoffice(source, dir)
     command = [
-      'timeout', CONVERSION_TIMEOUT.to_s, Rails.configuration.x.soffice_path,
+      'timeout', CONVERSION_TIMEOUT.to_s, soffice_path,
       "-env:UserInstallation=file://#{dir}/profile", '--headless', '--norestore',
       '--convert-to', 'html', '--outdir', dir, source
     ]
