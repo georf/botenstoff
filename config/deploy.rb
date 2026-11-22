@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 set :application, 'botenstoff'
-set :repo_url, 'git@github.com:TODO/botenstoff.git' # TODO: Repo steht noch nicht fest
+set :repo_url, 'git@github.com:georf/botenstoff.git'
 set :deploy_to, '/srv/botenstoff'
 
 set :ruby_version, File.read(File.expand_path('../mise.toml', __dir__))[/ruby\s*=\s*"([^"]+)"/, 1]
