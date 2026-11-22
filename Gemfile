@@ -16,6 +16,7 @@ gem 'turbo-rails' # hotwire: page accelerator
 gem 'stimulus-rails' # hotwire: small js controllers
 gem 'haml-rails' # haml templating
 gem 'simple_form' # form helper
+gem 'action_text-trix' # rich text editor Trix (without Action Text)
 gem 'rails-i18n' # german translations of rails
 
 gem 'cancancan' # abilities

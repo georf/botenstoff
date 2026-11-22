@@ -10,6 +10,7 @@
     %link{ rel: 'icon', href: '/icon.png', type: 'image/png' }
     %link{ rel: 'apple-touch-icon', href: '/icon.png' }
     %meta{ name: 'theme-color', content: '#007a38' }
+    = yield(:head)
     = stylesheet_link_tag 'application', 'data-turbo-track': 'reload'
     = javascript_importmap_tags
   %body

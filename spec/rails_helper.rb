@@ -23,6 +23,7 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   config.include FactoryBot::Syntax::Methods
   config.include ActionDispatch::TestProcess::FixtureFile
+  config.include ActiveJob::TestHelper
 
   config.after(:suite) { FileUtils.rm_rf(Rails.root.join('tmp/storage')) }
 end

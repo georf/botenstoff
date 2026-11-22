@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick libpq-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick libpq-dev libreoffice-writer-nogui
       - uses: jdx/mise-action@v2
       - name: Bundle install
         run: bundle install --jobs 4

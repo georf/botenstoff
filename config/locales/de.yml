@@ -12,6 +12,7 @@ de:
         issue: Ausgabe
         title: Überschrift
       article_file:
+        content_html: Text
         file: Datei
         note: Notiz
       image:
@@ -125,7 +126,10 @@ de:
       no_files: Es wurde noch kein Text hochgeladen.
       latest_file: Aktuelle Fassung – bitte diese lesen
       older_files: Ältere Fassungen
-      download: Herunterladen
+      download: Datei herunterladen
+      edit_text: Text im Browser bearbeiten
+      edit_based_on: Diese Fassung als Grundlage bearbeiten
+      show_text: Text dieser Fassung anzeigen
       new_file: Neue Textfassung hochladen
       images: Bilder
       no_images: Es wurden noch keine Bilder hochgeladen.
@@ -138,12 +142,25 @@ de:
     article_file:
       version: 'Fassung %{number}'
       meta: 'von %{user} am %{time}'
+      browser: im Browser bearbeitet
+    content:
+      pending: Der Text wird gerade aus der Datei übernommen. Das dauert einige Sekunden.
+      reload: Seite neu laden
+      failed: 'Der Text konnte nicht aus der Datei übernommen werden:'
+    new:
+      title: Text bearbeiten
+      hint: Ihre Änderungen werden als neue Fassung gespeichert. Die bisherigen Fassungen bleiben erhalten.
+      default_note: im Browser bearbeitet
+      note_hint: Was haben Sie geändert? z. B. „Rechtschreibung korrigiert“
+      submit: Als neue Fassung speichern
+      cancel: Abbrechen
     form:
-      file_hint: Word (.doc, .docx), OpenDocument (.odt) oder PDF, höchstens 20 MB.
+      file_hint: Word (.doc, .docx) oder OpenDocument (.odt), höchstens 20 MB. PDF-Dateien gehen nicht, weil der Text daraus nicht übernommen werden kann.
       note_hint: z. B. „nach der Rechtschreibprüfung“
       submit: Text hochladen
     create:
-      done: Die neue Textfassung wurde gespeichert.
+      done_upload: Die neue Textfassung wurde gespeichert.
+      done_browser: Ihre Änderungen wurden als neue Fassung gespeichert.
   images:
     problems:
       photographer_missing: Fotograf fehlt

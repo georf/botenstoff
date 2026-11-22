@@ -4,7 +4,7 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 
-# generated from version 20261122100300
+# generated from version 20261122200000
 
 module SchemaValidations
   extend ActiveSupport::Concern
@@ -92,10 +92,13 @@ module SchemaValidations
       belongs_to_presence_validations_for([:article_id, :user_id])
       validates_with_filter :article_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:article_id)
       validates_with_filter :article_id, {presence: {}}
+      validates_with_filter :conversion_error, {length: {allow_nil: true, maximum: 500}}
       validates_with_filter :created_at, {date_time_in_db_range: {}}
       validates_with_filter :created_at, {presence: {}}
       validates_with_filter :note, {length: {allow_nil: true, maximum: 200}}
       validates_with_filter :note, {presence: {}}
+      validates_with_filter :source, {length: {allow_nil: true, maximum: 20}}
+      validates_with_filter :source, {presence: {}}
       validates_with_filter :updated_at, {date_time_in_db_range: {}}
       validates_with_filter :updated_at, {presence: {}}
       validates_with_filter :user_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:user_id)

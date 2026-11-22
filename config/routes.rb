@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     resources :articles, only: %i[new create]
   end
   resources :articles, only: %i[show edit update] do
-    resources :article_files, only: :create, path: 'texte'
+    resources :article_files, only: %i[new create], path: 'texte', path_names: { new: 'bearbeiten' }
     resources :images, only: :create, path: 'bilder'
   end
   resources :article_files, only: :show, path: 'texte'

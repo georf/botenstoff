@@ -401,6 +401,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
+  action_text-trix
   auto_strip_attributes
   bcrypt
   bootsnap

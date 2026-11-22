@@ -1,0 +1,10 @@
+- if article_file.content_html.present?
+  .article-text.mt-3= sanitize(article_file.content_html, tags: ArticleText::TAGS, attributes: [])
+- elsif article_file.conversion_pending?
+  .alert.alert-info.mt-3
+    = t('article_files.content.pending')
+    = link_to t('article_files.content.reload'), request.path, class: 'alert-link'
+- elsif article_file.conversion_error.present?
+  .alert.alert-warning.mt-3
+    %strong= t('article_files.content.failed')
+    = article_file.conversion_error

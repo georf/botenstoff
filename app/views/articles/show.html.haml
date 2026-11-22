@@ -16,14 +16,27 @@
       .card-header.fs-5= t('.latest_file')
       .card-body
         = render 'article_files/article_file', article_file: latest, number: @article_files.size
-        = link_to t('.download'), article_file_path(latest), class: 'btn btn-success btn-lg mt-2'
+        = render 'article_files/content', article_file: latest
+        .d-flex.flex-wrap.gap-2.mt-3
+          - if can?(:create, ArticleFile) && latest.content_html.present?
+            = link_to t('.edit_text'), new_article_article_file_path(@article), class: 'btn btn-primary btn-lg'
+          - if latest.file.attached?
+            = link_to t('.download'), article_file_path(latest), class: 'btn btn-outline-success btn-lg'
     - if @article_files.size > 1
       %h3.h4.mt-4= t('.older_files')
       %ul.list-unstyled.version-list
         - @article_files.drop(1).each_with_index do |article_file, index|
-          %li.d-flex.flex-wrap.justify-content-between.align-items-center.gap-2
+          %li
             = render 'article_files/article_file', article_file:, number: @article_files.size - index - 1
-            = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
+            %details.mt-1
+              %summary= t('.show_text')
+              = render 'article_files/content', article_file:
+              .d-flex.flex-wrap.gap-2.mt-2
+                - if can?(:create, ArticleFile) && article_file.content_html.present?
+                  = link_to t('.edit_based_on'), new_article_article_file_path(@article, basis: article_file.id),
+                    class: 'btn btn-outline-primary'
+                - if article_file.file.attached?
+                  = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
   - if can?(:create, ArticleFile)
     .card.mt-4
       .card-body

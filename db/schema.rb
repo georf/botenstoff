@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_100300) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_22_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_100300) do
     t.string "note", limit: 200, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", limit: 20, default: "upload", null: false
+    t.text "content_html"
+    t.string "conversion_error", limit: 500
     t.index ["article_id"], name: "index_article_files_on_article_id"
     t.index ["user_id"], name: "index_article_files_on_user_id"
   end

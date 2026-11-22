@@ -141,3 +141,53 @@ main {
   max-height: 70vh;
   background: #fff;
 }
+
+// Artikeltext (umgewandelt oder im Browser bearbeitet): wie gedruckt lesbar, mit begrenzter Zeilenlänge
+.article-text {
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  padding: 1.25rem 1.5rem;
+  max-width: 50rem;
+  font-family: Georgia, 'DejaVu Serif', serif;
+
+  h2 {
+    color: $wappen-gruen;
+    font-family: $font-family-sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  p:last-child, ul:last-child, ol:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Editor Trix: große Schaltflächen, Werkzeuge ohne Funktion ausgeblendet
+trix-toolbar {
+  .trix-button--icon-strike, .trix-button--icon-quote, .trix-button--icon-code, .trix-button--icon-link,
+  .trix-button-group--file-tools {
+    display: none;
+  }
+
+  .trix-button {
+    height: 2.75rem;
+    min-width: 3rem;
+  }
+}
+
+trix-editor.article-text {
+  min-height: 24rem;
+  max-width: none;
+
+  // Abstände wie in der Ansicht (trix.css setzt sie zurück)
+  p, ul, ol {
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+}

@@ -1,0 +1,12 @@
+- content_for(:title, t('.title'))
+- content_for(:head, stylesheet_link_tag('trix'))
+= render 'shared/back', path: article_path(@article, anchor: 'texte'), label: @article.title
+%h1= t('.title')
+%p.lead= t('.hint')
+= simple_form_for [@article, @article_file] do |f|
+  = render 'shared/errors', record: @article_file
+  = f.input :content_html, as: :wysiwyg, label: false
+  = f.input :note, hint: t('.note_hint')
+  .d-flex.flex-wrap.gap-3
+    = f.button :submit, t('.submit'), class: 'btn-primary btn-lg'
+    = link_to t('.cancel'), article_path(@article, anchor: 'texte'), class: 'btn btn-outline-secondary btn-lg'

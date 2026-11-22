@@ -9,8 +9,10 @@ Bildunterschrift hinterlegt.
 ## Funktionen
 
 - **Ausgaben** (z. B. „Dorfbote 03/2027“) mit Artikeln; Artikel lassen sich in eine andere Ausgabe verschieben.
-- **Textfassungen** je Artikel: Word (.doc, .docx), OpenDocument (.odt) oder PDF, höchstens 20 MB, jeweils mit
-  Notiz („Version 1“, „nach der Rechtschreibprüfung“). Die neueste Fassung wird hervorgehoben.
+- **Textfassungen** je Artikel: Word (.doc, .docx) oder OpenDocument (.odt), höchstens 20 MB, jeweils mit
+  Notiz („Version 1“, „nach der Rechtschreibprüfung“). Der Text wird per LibreOffice in schlichtes HTML umgewandelt
+  und auf der Seite angezeigt. Im Browser (Editor Trix) bearbeitete Texte werden als neue Fassung gespeichert.
+  Die neueste Fassung wird hervorgehoben.
 - **Bilder** je Artikel im Original, mit Fotograf und Bildunterschrift, auch in mehreren Versionen.
   Fehlt der Fotograf oder ist die längste Seite kürzer als 1000 Pixel, wird das Bild gespeichert, aber markiert.
 - **Benutzerverwaltung** durch Administratoren, kein Registrieren. Jeder kann sein eigenes Passwort ändern.
@@ -24,7 +26,7 @@ cancancan.
 
 ## Entwicklung
 
-Voraussetzungen: mise, PostgreSQL, ImageMagick.
+Voraussetzungen: mise, PostgreSQL, ImageMagick, LibreOffice (Writer, `soffice` im PATH).
 
 ```sh
 # Datenbank-Benutzer (einmalig)
@@ -58,6 +60,10 @@ laufen als systemd-Dienste. Benötigte Umgebungsvariablen in Produktion:
 - `SECRET_KEY_BASE`
 - `RAILS_DB_DATABASE`, `RAILS_DB_USERNAME`, `RAILS_DB_PASSWORD` (optional `RAILS_DB_HOST`, `RAILS_DB_PORT`)
 - optional `DEBUG_EMAIL_ADDRESS` (Empfänger der Log-Auswertung von `DebugJob`)
+- optional `SOFFICE_PATH` (Pfad zu LibreOffice, Standard `soffice`)
+
+Auf dem Server werden ImageMagick und LibreOffice Writer benötigt (Debian: `imagemagick`,
+`libreoffice-writer-nogui`). Ältere Uploads ohne umgewandelten Text: `bin/rails botenstoff:convert_texts`.
 
 Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` verlinkt) und müssen gesichert werden.
 

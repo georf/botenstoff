@@ -57,6 +57,8 @@ module Botenstoff
     config.active_storage.draw_routes = false
 
     config.x.debug_email_address = ENV.fetch('DEBUG_EMAIL_ADDRESS', 'georf@georf.de')
+    # LibreOffice wandelt hochgeladene Texte (doc, docx, odt) in HTML um, siehe ArticleText
+    config.x.soffice_path = ENV.fetch('SOFFICE_PATH', 'soffice')
 
     config.generators do |g|
       g.system_tests    nil
