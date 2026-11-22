@@ -2,6 +2,7 @@
 
 set :application, 'botenstoff'
 set :repo_url, 'git@github.com:georf/botenstoff.git'
+set :branch, 'main'
 set :deploy_to, '/srv/botenstoff'
 
 set :ruby_version, File.read(File.expand_path('../mise.toml', __dir__))[/ruby\s*=\s*"([^"]+)"/, 1]
