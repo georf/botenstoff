@@ -23,3 +23,6 @@
 
 # Lokale Agenten-Notizen
 /agent_notes/
+
+# lokale Umgebung (z. B. GH_TOKEN), nicht einchecken
+/mise.local.toml
