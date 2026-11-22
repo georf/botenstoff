@@ -10,8 +10,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.2.8
       - name: Bundle install
         run: bundle install --jobs 4
       - name: Security audit dependencies
