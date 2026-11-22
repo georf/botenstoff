@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+RSpec.describe 'Article images' do
+  let(:article) { create(:article) }
+  let(:title_page) { create(:article, issue: article.issue, title: 'Titelseite') }
+  let!(:image) { create(:image, article:, caption: 'Laternen') }
+
+  before { sign_in(create(:user)) }
+
+  it 'uses an image in another article and removes it again' do
+    get article_path(title_page)
+    expect(response.body).to include('Bild aus einem anderen Artikel verwenden', 'Laternen')
+
+    post article_article_images_path(title_page), params: { article_image: { image_id: image.id } }
+    expect(response).to redirect_to(article_path(title_page, anchor: 'bilder'))
+    usage = title_page.article_images.sole
+    get article_path(title_page)
+    expect(response.body).to include('Bild F1', 'Übernommen aus:', 'Aus diesem Artikel entfernen')
+
+    delete article_image_path(usage)
+    expect(title_page.article_images).to be_empty
+    expect(image.reload.article).to eq(article)
+  end
+
+  it 'does not remove images from their own article' do
+    delete article_image_path(article.article_images.sole)
+    expect(response).to redirect_to(root_path)
+    expect(article.article_images.count).to eq(1)
+  end
+
+  it 'does not use images of other issues' do
+    other = create(:image)
+    post article_article_images_path(title_page), params: { article_image: { image_id: other.id } }
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it 'changes the order' do
+    second = create(:image, article:)
+    patch move_article_image_path(article.article_images.last, direction: :up)
+    expect(response).to redirect_to(article_path(article, anchor: 'bilder'))
+    expect(article.reload.used_images).to eq([second, image])
+  end
+end

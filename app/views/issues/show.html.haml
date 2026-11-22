@@ -5,6 +5,8 @@
   .d-flex.gap-2
     - if can?(:update, @issue)
       = link_to t('.edit'), edit_issue_path(@issue), class: 'btn btn-outline-primary'
+    - if can?(:update, @issue)
+      = link_to t('.page_plan'), issue_page_plan_path(@issue), class: 'btn btn-outline-primary'
     - if can?(:create, Article)
       = link_to t('.new_article'), new_issue_article_path(@issue), class: 'btn btn-primary btn-lg'
 - if @issue.published_on
@@ -15,10 +17,15 @@
   .list-group.mt-4
     - @articles.each do |article|
       = link_to article, class: 'list-group-item list-group-item-action py-3' do
+        .text-body-secondary
+          - if article.planned?
+            = t('.planned', page: article.page_from, number: @page_plan.number_for(article))
+          - else
+            = t('.unplanned')
         .fs-4.fw-semibold= article.title
         .text-body-secondary
           = t('.files', count: article.article_files.size)
-          = "· #{t('.images', count: article.images.size)}"
+          = "· #{t('.images', count: article.used_images.size)}"
         - problems = article.images_with_problems.size
         - if problems.positive?
           %span.badge.badge-problem.mt-2= t('.images_with_problems', count: problems)

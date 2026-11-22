@@ -211,3 +211,22 @@ details > summary {
   color: $link-color;
   text-decoration: underline;
 }
+
+// Seitenplan
+.page-card > .card-header {
+  background: $wappen-gruen;
+  color: #fff;
+}
+
+.page-card-empty {
+  border-style: dashed;
+
+  > .card-header {
+    background: $gray-500;
+  }
+}
+
+.page-move {
+  min-width: 3rem;
+  font-weight: 700;
+}

@@ -10,7 +10,12 @@ de:
     attributes:
       article:
         issue: Ausgabe
+        page_from: Seite (von)
+        page_to: bis Seite
+        short_name: Kurzname für Dateien
         title: Überschrift
+      article_image:
+        image: Bild
       article_file:
         content_html: Text
         file: Datei
@@ -38,6 +43,8 @@ de:
         content_type_invalid: hat einen nicht erlaubten Dateityp
         file_too_large: ist zu groß (höchstens %{max_size})
         not_an_image: ist keine lesbare Bilddatei
+        before_page_from: darf nicht vor der ersten Seite liegen
+        other_issue: gehört zu einer anderen Ausgabe
         restrict_dependent_destroy:
           has_many: kann nicht gelöscht werden, da noch %{record} vorhanden sind
   application:
@@ -95,6 +102,9 @@ de:
       title: 'Ausgabe %{title}'
       edit: Ausgabe bearbeiten
       new_article: Neuer Artikel
+      page_plan: Seitenplan
+      planned: 'Seite %{page} · Beitrag %{number}'
+      unplanned: noch nicht eingeplant
       empty: In dieser Ausgabe gibt es noch keine Artikel.
       files:
         zero: keine Textfassung
@@ -122,6 +132,15 @@ de:
     show:
       edit: Überschrift ändern / verschieben
       meta: 'Ausgabe %{issue} · angelegt von %{user}'
+      planned: 'Seite %{page} · Beitrag %{number} ·'
+      unplanned: 'Noch nicht im Seitenplan ·'
+      page_plan: Seitenplan
+      images_order_hint: Die Reihenfolge (F1, F2, …) bestimmt die Dateinamen für die Druckerei.
+      borrow_image: Bild aus einem anderen Artikel verwenden
+      borrow_image_hint: z. B. für die Titelfotos auf Seite 1. Das Bild bleibt in seinem Artikel und wird hier zusätzlich verwendet.
+      borrow_image_label: Bild auswählen
+      borrow_image_option: '%{article}: %{image} (Foto: %{photographer})'
+      borrow_image_submit: Bild hinzufügen
       files: Texte
       no_files: Es wurde noch kein Text hochgeladen.
       latest_file: Aktuelle Fassung – bitte diese lesen
@@ -170,6 +189,12 @@ de:
       photographer_missing: Fotograf fehlt
       too_small: 'Bild ist zu klein (längste Seite unter %{min} Pixel)'
     card:
+      number: 'Bild F%{number}'
+      up: nach vorne
+      down: nach hinten
+      borrowed_from: 'Übernommen aus:'
+      remove: Aus diesem Artikel entfernen
+      remove_confirm: Das Bild wird nur aus diesem Artikel entfernt, in seinem eigenen Artikel bleibt es. Fortfahren?
       open: Bild ansehen
       meta:
         one: '1 Version · %{width} × %{height} px'
@@ -193,6 +218,30 @@ de:
       done: Das Bild wurde gespeichert.
     update:
       done: Die Angaben zum Bild wurden gespeichert.
+  article_images:
+    create:
+      done: Das Bild wird jetzt auch in diesem Artikel verwendet.
+    destroy:
+      done: Das Bild wurde aus diesem Artikel entfernt.
+  page_plans:
+    show:
+      title: 'Seitenplan %{issue}'
+      hint: Hier legen Sie fest, auf welcher Seite die Beiträge stehen. Daraus entstehen die Beitrag-Nummern und Dateinamen für die Druckerei.
+      empty_pages: 'Noch leere Seiten: %{pages}'
+      page: 'Seite %{number}'
+      empty: noch leer
+      number: 'Beitrag %{number}:'
+      continued: '(Fortsetzung von Seite %{page})'
+      runs_until: 'läuft bis Seite %{page}'
+      up: nach oben
+      down: nach unten
+      assign: Beiträge einplanen
+      assign_hint: Seite (von) ist die Seite, auf der der Beitrag beginnt. „bis Seite“ nur ausfüllen, wenn er auf späteren Seiten weiterläuft. Die Reihenfolge auf einer Seite ändern Sie oben mit den Pfeilen.
+      not_planned: '– nicht eingeplant –'
+      same_page: '– gleiche Seite –'
+      submit: Seitenplan speichern
+    update:
+      done: Der Seitenplan wurde gespeichert.
   image_versions:
     create:
       done: Die neue Version wurde gespeichert.

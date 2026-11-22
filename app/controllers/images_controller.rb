@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ImagesController < ApplicationController
+  include ArticlePage
+
   load_and_authorize_resource :article, only: :create
   load_and_authorize_resource through: :article, only: :create
   load_and_authorize_resource except: :create
@@ -20,7 +22,7 @@ class ImagesController < ApplicationController
     else
       @image.errors.delete(:image_versions)
       version.errors.each { |error| @image.errors.add(:file, error.message) }
-      render_article_with_errors
+      render_article_page(@article, image: @image)
     end
   end
 
@@ -38,12 +40,5 @@ class ImagesController < ApplicationController
 
   def image_params
     params.expect(image: %i[photographer caption])
-  end
-
-  def render_article_with_errors
-    @article_files = @article.article_files.includes(:user, file_attachment: :blob)
-    @article_file = @article.article_files.new(note: "Version #{@article_files.size + 1}")
-    @images = @article.images.where.not(id: nil).includes(image_versions: { file_attachment: :blob })
-    render 'articles/show', status: :unprocessable_content
   end
 end

@@ -7,10 +7,16 @@ Rails.application.routes.draw do
 
   resources :issues, except: :destroy do
     resources :articles, only: %i[new create]
+    resource :page_plan, only: %i[show update], path: 'seitenplan'
   end
   resources :articles, only: %i[show edit update] do
+    patch :move, on: :member
     resources :article_files, only: %i[new create], path: 'texte', path_names: { new: 'bearbeiten' }
     resources :images, only: :create, path: 'bilder'
+    resources :article_images, only: :create, path: 'bildverwendungen'
+  end
+  resources :article_images, only: :destroy, path: 'bildverwendungen' do
+    patch :move, on: :member
   end
   resources :article_files, only: :show, path: 'texte'
   resources :images, only: %i[show update], path: 'bilder' do

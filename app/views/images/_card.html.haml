@@ -1,5 +1,17 @@
 - version = image.latest_version
+- article_image = local_assigns[:article_image]
 .card.h-100{ class: image.problems? ? 'border-warning border-3' : '' }
+  - if article_image
+    .card-header.d-flex.justify-content-between.align-items-center.gap-2
+      %strong.fs-5= t('images.card.number', number:)
+      - if can?(:update, article_image)
+        .btn-group
+          - unless number == 1
+            = button_to '↑', move_article_image_path(article_image, direction: :up), method: :patch,
+              class: 'btn btn-outline-secondary', title: t('images.card.up'), form: { class: 'd-inline' }
+          - unless local_assigns[:last]
+            = button_to '↓', move_article_image_path(article_image, direction: :down), method: :patch,
+              class: 'btn btn-outline-secondary', title: t('images.card.down'), form: { class: 'd-inline' }
   = link_to image_path(image), class: 'text-center d-block p-2' do
     = image_tag image_version_path(version, variant: :thumb), alt: image.caption.to_s, class: 'image-thumb', loading: 'lazy'
   .card-body
@@ -11,4 +23,12 @@
       %p.mb-1= image.caption
     .text-body-secondary
       = t('images.card.meta', count: image.image_versions.size, width: version.width, height: version.height)
-    = link_to t('images.card.open'), image_path(image), class: 'btn btn-outline-primary mt-2'
+    - if article_image&.borrowed?
+      .mt-1
+        = t('images.card.borrowed_from')
+        = link_to image.article.title, article_path(image.article, anchor: 'bilder')
+    .d-flex.flex-wrap.gap-2.mt-2
+      = link_to t('images.card.open'), image_path(image), class: 'btn btn-outline-primary'
+      - if article_image&.borrowed? && can?(:destroy, article_image)
+        = button_to t('images.card.remove'), article_image_path(article_image), method: :delete,
+          class: 'btn btn-outline-danger', form: { data: { turbo_confirm: t('images.card.remove_confirm') } }

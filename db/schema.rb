@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,12 +55,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_200000) do
     t.index ["user_id"], name: "index_article_files_on_user_id"
   end
 
+  create_table "article_images", force: :cascade do |t|
+    t.bigint "article_id", null: false
+    t.bigint "image_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["article_id", "image_id"], name: "index_article_images_on_article_id_and_image_id", unique: true
+    t.index ["article_id"], name: "index_article_images_on_article_id"
+    t.index ["image_id"], name: "index_article_images_on_image_id"
+  end
+
   create_table "articles", force: :cascade do |t|
     t.bigint "issue_id", null: false
     t.bigint "created_by_id", null: false
     t.string "title", limit: 200, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "page_from"
+    t.integer "page_to"
+    t.integer "page_position"
+    t.string "short_name", limit: 40
     t.index ["created_by_id"], name: "index_articles_on_created_by_id"
     t.index ["issue_id"], name: "index_articles_on_issue_id"
   end
@@ -270,6 +285,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_200000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "article_files", "articles"
   add_foreign_key "article_files", "users"
+  add_foreign_key "article_images", "articles"
+  add_foreign_key "article_images", "images"
   add_foreign_key "articles", "issues"
   add_foreign_key "articles", "users", column: "created_by_id"
   add_foreign_key "image_versions", "images"

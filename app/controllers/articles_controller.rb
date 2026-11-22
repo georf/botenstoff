@@ -1,15 +1,14 @@
 # frozen_string_literal: true
 
 class ArticlesController < ApplicationController
+  include ArticlePage
+
   load_and_authorize_resource :issue, only: %i[new create]
   load_and_authorize_resource through: :issue, only: %i[new create]
   load_and_authorize_resource except: %i[new create]
 
   def show
-    @article_files = @article.article_files.includes(:user, file_attachment: :blob)
-    @images = @article.images.includes(image_versions: { file_attachment: :blob })
-    @article_file = @article.article_files.new(note: "Version #{@article_files.size + 1}")
-    @image = @article.images.new
+    load_article_page(@article)
   end
 
   def new; end
@@ -23,6 +22,12 @@ class ArticlesController < ApplicationController
     else
       render :new, status: :unprocessable_content
     end
+  end
+
+  # Reihenfolge der auf einer Seite beginnenden Beiträge (Seitenplan)
+  def move
+    @article.move(params[:direction])
+    redirect_to issue_page_plan_path(@article.issue, anchor: "seite-#{@article.page_from}")
   end
 
   def update

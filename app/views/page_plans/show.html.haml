@@ -1,0 +1,75 @@
+- content_for(:title, t('.title', issue: @issue.title))
+= render 'shared/back', path: issue_path(@issue), label: @issue.title
+%h1= t('.title', issue: @issue.title)
+%p.lead= t('.hint')
+
+- if @invalid.present?
+  .alert.alert-danger
+    %strong= t('shared.errors.heading')
+    %ul.mb-0
+      - @invalid.each do |article|
+        %li= "#{article.title}: #{article.errors.full_messages.to_sentence}"
+
+- empty_pages = @page_plan.empty_pages
+- if empty_pages.any?
+  .alert.alert-warning= t('.empty_pages', pages: empty_pages.to_sentence)
+
+.row.row-cols-1.row-cols-md-2.row-cols-xl-4.g-3.mb-5
+  - @page_plan.pages.each do |page|
+    .col{ id: "seite-#{page.number}" }
+      .card.h-100.page-card{ class: page.empty? ? 'page-card-empty' : '' }
+        .card-header.fs-5.fw-bold= t('.page', number: page.number)
+        %ul.list-unstyled.card-body.mb-0
+          - if page.empty?
+            %li.text-body-secondary= t('.empty')
+          - number = 0
+          - page.continued.each do |article|
+            - number += 1
+            %li.mb-2.text-body-secondary
+              = t('.number', number:)
+              = link_to article.title, article
+              %br
+              %small= t('.continued', page: article.page_from)
+          - page.starting.each_with_index do |article, index|
+            - number += 1
+            %li.mb-2.d-flex.justify-content-between.gap-2
+              %div
+                %strong= t('.number', number:)
+                = link_to article.title, article
+                - if article.last_page > page.number
+                  %br
+                  %small.text-body-secondary= t('.runs_until', page: article.last_page)
+              .btn-group-vertical.flex-shrink-0
+                - unless index.zero?
+                  = button_to '↑', move_article_path(article, direction: :up), method: :patch,
+                    class: 'btn btn-outline-secondary page-move', title: t('.up')
+                - unless index == page.starting.size - 1
+                  = button_to '↓', move_article_path(article, direction: :down), method: :patch,
+                    class: 'btn btn-outline-secondary page-move', title: t('.down')
+
+%h2#einplanen= t('.assign')
+%p.text-body-secondary= t('.assign_hint')
+= form_with url: issue_page_plan_path(@issue), method: :patch do
+  .table-responsive
+    %table.table.align-middle
+      %thead
+        %tr
+          %th= Article.human_attribute_name(:title)
+          %th= Article.human_attribute_name(:page_from)
+          %th= Article.human_attribute_name(:page_to)
+          %th= Article.human_attribute_name(:short_name)
+      %tbody
+        - @page_plan.sorted_articles.each do |article|
+          - name = "articles[#{article.id}]"
+          %tr{ class: article.errors.any? ? 'table-danger' : '' }
+            %td= link_to article.title, article
+            %td
+              = select_tag "#{name}[page_from]", options_for_select(Issue::PAGES.to_a, article.page_from),
+                include_blank: t('.not_planned'), class: 'form-select', 'aria-label': Article.human_attribute_name(:page_from)
+            %td
+              = select_tag "#{name}[page_to]", options_for_select(Issue::PAGES.to_a, article.page_to),
+                include_blank: t('.same_page'), class: 'form-select', 'aria-label': Article.human_attribute_name(:page_to)
+            %td
+              = text_field_tag "#{name}[short_name]", article.short_name, placeholder: article.suggested_short_name,
+                maxlength: 40, class: 'form-control', 'aria-label': Article.human_attribute_name(:short_name)
+  = submit_tag t('.submit'), class: 'btn btn-primary btn-lg'

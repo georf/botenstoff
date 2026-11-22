@@ -8,7 +8,8 @@ class IssuesController < ApplicationController
   end
 
   def show
-    @articles = @issue.articles.sorted.includes(:article_files, images: :image_versions)
+    @page_plan = PagePlan.new(@issue, articles: @issue.articles.includes(:article_files, used_images: :image_versions))
+    @articles = @page_plan.sorted_articles
   end
 
   def new; end

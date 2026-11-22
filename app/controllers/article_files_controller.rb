@@ -2,6 +2,7 @@
 
 class ArticleFilesController < ApplicationController
   include FileDelivery
+  include ArticlePage
 
   load_and_authorize_resource :article, only: %i[new create]
   load_and_authorize_resource through: :article, only: %i[new create]
@@ -28,7 +29,7 @@ class ArticleFilesController < ApplicationController
     elsif @article_file.browser?
       render :new, status: :unprocessable_content
     else
-      render_article_with_errors
+      render_article_page(@article, article_file: @article_file)
     end
   end
 
@@ -36,12 +37,5 @@ class ArticleFilesController < ApplicationController
 
   def article_file_params
     params.expect(article_file: %i[note file content_html])
-  end
-
-  def render_article_with_errors
-    @article_files = @article.article_files.where.not(id: nil).includes(:user, file_attachment: :blob)
-    @images = @article.images.includes(image_versions: { file_attachment: :blob })
-    @image = @article.images.new
-    render 'articles/show', status: :unprocessable_content
   end
 end

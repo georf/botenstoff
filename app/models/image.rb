@@ -6,6 +6,7 @@ class Image < ApplicationRecord
   belongs_to :created_by, class_name: 'User'
   has_many :image_versions, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error,
                                                                         inverse_of: :image
+  has_many :article_images, dependent: :restrict_with_error
 
   # nur für das Formular „Neues Bild“ (die Datei gehört zur ersten Version)
   attr_accessor :file
@@ -13,6 +14,9 @@ class Image < ApplicationRecord
   auto_strip_attributes :photographer, :caption
 
   schema_validations
+
+  # im eigenen Artikel als letztes Bild einreihen
+  after_create { article.article_images.create!(image: self) }
 
   def latest_version = image_versions.first
 
