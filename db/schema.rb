@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -61,6 +61,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_090000) do
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "paragraph"
+    t.string "size", limit: 20, default: "medium", null: false
     t.index ["article_id", "image_id"], name: "index_article_images_on_article_id_and_image_id", unique: true
     t.index ["article_id"], name: "index_article_images_on_article_id"
     t.index ["image_id"], name: "index_article_images_on_image_id"
@@ -76,6 +78,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_090000) do
     t.integer "page_to"
     t.integer "page_position"
     t.string "short_name", limit: 40
+    t.integer "columns", default: 3, null: false
+    t.string "layout_style", limit: 20, default: "normal", null: false
     t.index ["created_by_id"], name: "index_articles_on_created_by_id"
     t.index ["issue_id"], name: "index_articles_on_issue_id"
   end
@@ -108,6 +112,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_090000) do
     t.date "published_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "draft_requested_at"
+    t.datetime "draft_generated_at"
+    t.jsonb "draft_warnings", default: [], null: false
     t.index ["title"], name: "index_issues_on_title", unique: true
   end
 

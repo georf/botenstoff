@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     resources :articles, only: %i[new create]
     resource :page_plan, only: %i[show update], path: 'seitenplan'
     resource :print_delivery, only: :show, path: 'druckerei'
+    resource :draft, only: %i[show create], path: 'entwurf'
   end
   resources :articles, only: %i[show edit update] do
     patch :move, on: :member
@@ -16,7 +17,7 @@ Rails.application.routes.draw do
     resources :images, only: :create, path: 'bilder'
     resources :article_images, only: :create, path: 'bildverwendungen'
   end
-  resources :article_images, only: :destroy, path: 'bildverwendungen' do
+  resources :article_images, only: %i[update destroy], path: 'bildverwendungen' do
     patch :move, on: :member
   end
   resources :article_files, only: :show, path: 'texte'

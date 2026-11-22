@@ -62,8 +62,8 @@
     %p.text-body-secondary= t('.images_order_hint')
     .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-4
       - @article_images.each_with_index do |article_image, index|
-        .col= render 'images/card', image: article_image.image, article_image:, number: index + 1,
-          last: index == @article_images.size - 1
+        .col{ id: "bild-#{article_image.id}" }= render 'images/card', image: article_image.image, article_image:,
+          number: index + 1, last: index == @article_images.size - 1
   - if can?(:create, Image)
     .card.mt-4
       .card-body

@@ -4,7 +4,7 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 
-# generated from version 20261123090000
+# generated from version 20261123140000
 
 module SchemaValidations
   extend ActiveSupport::Concern
@@ -115,20 +115,27 @@ module SchemaValidations
       validates_with_filter :created_at, {presence: {}}
       validates_with_filter :image_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:image_id)
       validates_with_filter :image_id, {presence: {}}
+      validates_with_filter :paragraph, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:paragraph)
       validates_with_filter :position, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:position)
       validates_with_filter :position, {presence: {}}
+      validates_with_filter :size, {length: {allow_nil: true, maximum: 20}}
+      validates_with_filter :size, {presence: {}}
       validates_with_filter :updated_at, {date_time_in_db_range: {}}
       validates_with_filter :updated_at, {presence: {}}
     end
 
     def dbv_articles_validations(enums: [])
-      belongs_to_presence_validations_for([:created_by_id, :issue_id])
+      belongs_to_presence_validations_for([:columns, :created_by_id, :issue_id])
+      validates_with_filter :columns, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:columns)
+      validates_with_filter :columns, {presence: {}}
       validates_with_filter :created_at, {date_time_in_db_range: {}}
       validates_with_filter :created_at, {presence: {}}
       validates_with_filter :created_by_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:created_by_id)
       validates_with_filter :created_by_id, {presence: {}}
       validates_with_filter :issue_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:issue_id)
       validates_with_filter :issue_id, {presence: {}}
+      validates_with_filter :layout_style, {length: {allow_nil: true, maximum: 20}}
+      validates_with_filter :layout_style, {presence: {}}
       validates_with_filter :page_from, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:page_from)
       validates_with_filter :page_position, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:page_position)
       validates_with_filter :page_to, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:page_to)
@@ -174,6 +181,9 @@ module SchemaValidations
       uniqueness_validations_for([["title"]])
       validates_with_filter :created_at, {date_time_in_db_range: {}}
       validates_with_filter :created_at, {presence: {}}
+      validates_with_filter :draft_generated_at, {date_time_in_db_range: {}}
+      validates_with_filter :draft_requested_at, {date_time_in_db_range: {}}
+      validates_with_filter :draft_warnings, {not_null: {}}
       validates_with_filter :published_on, {date_in_db_range: {}}
       validates_with_filter :title, {length: {allow_nil: true, maximum: 100}}
       validates_with_filter :title, {presence: {}}
@@ -464,6 +474,13 @@ module SchemaValidations
       return if value.year.between?(-4711, 5_874_896) # see https://www.postgresql.org/docs/9.3/datatype-datetime.html
 
       record.errors.add(attr_name, :invalid)
+    end
+  end
+
+  # Like presence, but accepts blank values like an empty hash or array
+  class NotNullValidator < ActiveModel::EachValidator
+    def validate_each(record, attr_name, value)
+      record.errors.add(attr_name, :blank) if value.nil?
     end
   end
 end

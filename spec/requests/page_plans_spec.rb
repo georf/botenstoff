@@ -13,11 +13,12 @@ RSpec.describe 'Page plans' do
     expect(response.body).to include('Seitenplan', 'Seite 16', 'Noch leere Seiten')
 
     patch issue_page_plan_path(issue), params: { articles: {
-      leser.id => { page_from: '1', page_to: '', short_name: 'Urlaub' },
+      leser.id => { page_from: '1', page_to: '', short_name: 'Urlaub', columns: '2' },
       ferien.id => { page_from: '1', page_to: '2', short_name: '' },
     } }
     expect(response).to redirect_to(issue_page_plan_path(issue))
-    expect(leser.reload).to have_attributes(page_from: 1, page_to: nil, short_name: 'Urlaub', page_position: 1)
+    expect(leser.reload).to have_attributes(page_from: 1, page_to: nil, short_name: 'Urlaub', page_position: 1,
+                                            columns: 2)
     expect(ferien.reload).to have_attributes(page_from: 1, page_to: 2, short_name: nil, page_position: 2)
 
     get issue_page_plan_path(issue)

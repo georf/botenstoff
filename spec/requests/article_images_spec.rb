@@ -34,6 +34,19 @@ RSpec.describe 'Article images' do
     expect(response).to have_http_status(:not_found)
   end
 
+  it 'sets the position in the text' do
+    create(:article_file, article:, content_html: '<p>Erster Absatz</p><p>Zweiter Absatz</p>')
+    get article_path(article)
+    expect(response.body).to include('Position im Entwurf', 'nach Absatz 2: Zweiter Absatz')
+
+    usage = article.article_images.sole
+    patch article_image_path(usage), params: { article_image: { paragraph: '2' } }
+    expect(response).to redirect_to(article_path(article, anchor: "bild-#{usage.id}"))
+    expect(usage.reload.paragraph).to eq(2)
+    patch article_image_path(usage), params: { article_image: { paragraph: '', size: 'large' } }
+    expect(usage.reload).to have_attributes(paragraph: nil, size: 'large')
+  end
+
   it 'changes the order' do
     second = create(:image, article:)
     patch move_article_image_path(article.article_images.last, direction: :up)

@@ -5,7 +5,7 @@
 class ArticleImagesController < ApplicationController
   load_and_authorize_resource :article, only: :create
   load_and_authorize_resource through: :article, only: :create
-  load_and_authorize_resource only: %i[destroy move]
+  load_and_authorize_resource only: %i[update destroy move]
 
   def create
     @article_image.image = Image.joins(:article).where(articles: { issue_id: @article.issue_id })
@@ -15,6 +15,13 @@ class ArticleImagesController < ApplicationController
     else
       redirect_to article_path(@article, anchor: 'bilder'), alert: @article_image.errors.full_messages.to_sentence
     end
+  end
+
+  # Position im Text und Größe für den Entwurf (Position leer = automatisch)
+  def update
+    @article_image.update!(paragraph: params.dig(:article_image, :paragraph).presence,
+                           size: params.dig(:article_image, :size).presence || @article_image.size)
+    redirect_to article_path(@article_image.article, anchor: "bild-#{@article_image.id}"), notice: t('.done')
   end
 
   def destroy

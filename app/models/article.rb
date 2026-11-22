@@ -2,7 +2,10 @@
 
 class Article < ApplicationRecord
   SHORT_NAME_FORMAT = /\A[[:alnum:]-]+\z/
+  COLUMNS = [3, 2, 1, 4].freeze
   SHORT_NAME_IGNORED_WORDS = %w[der die das ein eine einer unser unsere unseren und mit von zum zur im am an].freeze
+
+  enum :layout_style, { normal: 'normal', box: 'box', list: 'list' }, prefix: :layout, validate: true
 
   belongs_to :issue
   belongs_to :created_by, class_name: 'User'
@@ -20,6 +23,7 @@ class Article < ApplicationRecord
   validates :page_from, presence: true, if: :page_to
   validate { errors.add(:page_to, :before_page_from) if page_from && page_to && page_to < page_from }
   validates :short_name, format: { with: SHORT_NAME_FORMAT }, allow_nil: true
+  validates :columns, inclusion: { in: COLUMNS }
   before_save :place_at_end_of_page, if: :page_from_changed?
 
   schema_validations

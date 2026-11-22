@@ -1,0 +1,53 @@
+# frozen_string_literal: true
+
+RSpec.describe DraftArticle do
+  let(:article) { create(:article, title: 'Titel aus dem Seitenplan') }
+  let(:html) do
+    '<h2>Überschrift im Text</h2><p>Eins</p><p><strong>[hier bitte folgendes Foto einfügen: „X“ Foto: Y]</strong></p>' \
+      '<p>Zwei</p><p>Drei</p><p>Vier</p><p><em>Erika Mustermann</em></p>'
+  end
+  let(:images) { create_list(:image, 2, article:) }
+  let(:paths) { images.to_h { [it.id, "file:///bild-#{it.id}.jpg"] } }
+
+  before { create(:article_file, article:, content_html: html) }
+
+  def item_labels(draft)
+    draft.items.map { it.is_a?(DraftArticle::Figure) ? it.path[/bild-\d+/] : Nokogiri::HTML5.fragment(it.html).text }
+  end
+
+  it 'uses the heading of the text and marks the author' do
+    draft = described_class.new(article.reload, image_paths: {})
+    expect(draft.heading).to eq('Überschrift im Text')
+    expect(draft.items.map(&:author)).to eq([false, false, false, false, true])
+    expect(item_labels(draft)).to eq(['Eins', 'Zwei', 'Drei', 'Vier', 'Erika Mustermann'])
+  end
+
+  it 'distributes images automatically' do
+    draft = described_class.new(article.reload, image_paths: paths)
+    expect(item_labels(draft)).to eq(['Eins', "bild-#{images[0].id}", 'Zwei', "bild-#{images[1].id}", 'Drei', 'Vier',
+                                      'Erika Mustermann'])
+  end
+
+  it 'places images after the chosen paragraph' do
+    article.article_images.find_by(image: images[1]).update!(paragraph: 0)
+    article.article_images.find_by(image: images[0]).update!(paragraph: 99)
+    draft = described_class.new(article.reload, image_paths: paths)
+    expect(item_labels(draft)).to eq(["bild-#{images[1].id}", 'Eins', 'Zwei', 'Drei', 'Vier', 'Erika Mustermann',
+                                      "bild-#{images[0].id}"])
+  end
+
+  it 'passes size and photographer of the images' do
+    article.article_images.find_by(image: images[0]).update!(size: :small)
+    figures = described_class.new(article.reload, image_paths: paths).items.grep(DraftArticle::Figure)
+    expect(figures.map(&:size)).to eq(%w[small medium])
+    expect(figures.map(&:photographer)).to eq(['Erika Mustermann'] * 2)
+  end
+
+  it 'falls back to the title without text' do
+    other = create(:article, title: 'Ohne Text')
+    draft = described_class.new(other, image_paths: {})
+    expect(draft.heading).to eq('Ohne Text')
+    expect(draft).not_to be_text
+    expect(draft.items).to eq([])
+  end
+end

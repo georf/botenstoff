@@ -15,6 +15,13 @@ Bildunterschrift hinterlegt.
   Die neueste Fassung wird hervorgehoben.
 - **Bilder** je Artikel im Original, mit Fotograf und Bildunterschrift, auch in mehreren Versionen.
   Fehlt der Fotograf oder ist die längste Seite kürzer als 1000 Pixel, wird das Bild gespeichert, aber markiert.
+- **Seitenplan** je Ausgabe (16 Seiten): Beiträge Seiten zuordnen, Reihenfolge, Spalten, Darstellung (normal,
+  Kasten, Liste), Kurznamen; Beitrag-Nummern nach dem Schema der Druckerei. Bilder mit Reihenfolge, Position im Text
+  und Größe, auch in mehreren Artikeln verwendbar.
+- **Entwurf-PDF** (WeasyPrint): dreispaltiges Layout nach dem Seitenplan mit Titelkopf, Seitenköpfen, Fotos mit
+  Fotonachweis; Hinweise, wenn Beiträge nicht auf der geplanten Seite beginnen.
+- **Zulieferung für die Druckerei**: ZIP mit Texten (Word, mit Foto-Platzhaltern), Fotos und Checkliste, benannt
+  nach Seite und Beitrag.
 - **Benutzerverwaltung** durch Administratoren, kein Registrieren. Jeder kann sein eigenes Passwort ändern.
 - Dateien werden nur an angemeldete Benutzer ausgeliefert.
 
@@ -26,7 +33,8 @@ cancancan.
 
 ## Entwicklung
 
-Voraussetzungen: mise, PostgreSQL, ImageMagick, LibreOffice (Writer, `soffice` im PATH).
+Voraussetzungen: mise, PostgreSQL, ImageMagick, LibreOffice (Writer, `soffice` im PATH), WeasyPrint,
+poppler-utils (`pdftotext`), DejaVu-Schriften.
 
 ```sh
 # Datenbank-Benutzer (einmalig)
@@ -61,9 +69,10 @@ laufen als systemd-Dienste. Benötigte Umgebungsvariablen in Produktion:
 - `RAILS_DB_DATABASE`, `RAILS_DB_USERNAME`, `RAILS_DB_PASSWORD` (optional `RAILS_DB_HOST`, `RAILS_DB_PORT`)
 - optional `DEBUG_EMAIL_ADDRESS` (Empfänger der Log-Auswertung von `DebugJob`)
 - optional `SOFFICE_PATH` (Pfad zu LibreOffice, Standard `soffice`)
+- optional `WEASYPRINT_PATH` (Pfad zu WeasyPrint, Standard `weasyprint`)
 
-Auf dem Server werden ImageMagick und LibreOffice Writer benötigt (Debian: `imagemagick`,
-`libreoffice-writer-nogui`). Ältere Uploads ohne umgewandelten Text: `bin/rails botenstoff:convert_texts`.
+Auf dem Server werden benötigt (Debian): `imagemagick`, `libreoffice-writer-nogui`, `weasyprint`, `poppler-utils`,
+`fonts-dejavu-core`, `fonts-dejavu-extra`. Ältere Uploads ohne umgewandelten Text: `bin/rails botenstoff:convert_texts`.
 
 Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` verlinkt) und müssen gesichert werden.
 

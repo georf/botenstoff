@@ -1,0 +1,34 @@
+- content_for(:title, t('.title', issue: @issue.title))
+= render 'shared/back', path: issue_path(@issue), label: @issue.title
+%h1= t('.title', issue: @issue.title)
+%p.lead= t('.hint')
+
+.d-flex.flex-wrap.gap-2.mb-4
+  - if can?(:update, @issue)
+    = button_to t('.generate'), issue_draft_path(@issue), class: 'btn btn-primary btn-lg',
+      disabled: @issue.draft_pending?, form: { data: { turbo_submits_with: t('.generating') } }
+    = link_to t('.page_plan'), issue_page_plan_path(@issue), class: 'btn btn-outline-primary btn-lg'
+  - if @issue.draft_pdf.attached?
+    = link_to t('.download'), issue_draft_path(@issue, format: :pdf, download: 1), class: 'btn btn-outline-success btn-lg'
+
+- if @issue.draft_pending?
+  .alert.alert-info
+    = t('.pending')
+    = link_to t('.reload'), issue_draft_path(@issue), class: 'alert-link'
+- elsif @issue.draft_generated_at
+  %p.text-body-secondary= t('.generated_at', time: l(@issue.draft_generated_at, format: :short))
+  - if @issue.draft_warnings.any?
+    .alert.alert-warning
+      %strong= t('.warnings')
+      %ul.mb-0
+        - @issue.draft_warnings.each do |warning|
+          %li= warning
+  - else
+    .alert.alert-success= t('.no_warnings')
+
+%p.text-body-secondary= t('.layout_hint')
+
+- if @issue.draft_pdf.attached?
+  %iframe.draft-preview{ src: issue_draft_path(@issue, format: :pdf, v: @issue.draft_generated_at.to_i), title: t('.title', issue: @issue.title) }
+- else
+  %p= t('.none')

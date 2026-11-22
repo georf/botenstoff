@@ -57,6 +57,8 @@
           %th= Article.human_attribute_name(:title)
           %th= Article.human_attribute_name(:page_from)
           %th= Article.human_attribute_name(:page_to)
+          %th= Article.human_attribute_name(:columns)
+          %th= Article.human_attribute_name(:layout_style)
           %th= Article.human_attribute_name(:short_name)
       %tbody
         - @page_plan.sorted_articles.each do |article|
@@ -69,6 +71,13 @@
             %td
               = select_tag "#{name}[page_to]", options_for_select(Issue::PAGES.to_a, article.page_to),
                 include_blank: t('.same_page'), class: 'form-select', 'aria-label': Article.human_attribute_name(:page_to)
+            %td
+              = select_tag "#{name}[columns]", options_for_select(Article::COLUMNS, article.columns),
+                class: 'form-select', 'aria-label': Article.human_attribute_name(:columns)
+            %td
+              = select_tag "#{name}[layout_style]",
+                options_for_select(Article.layout_styles.keys.map { [t(".layout_styles.#{it}"), it] }, article.layout_style),
+                class: 'form-select', 'aria-label': Article.human_attribute_name(:layout_style)
             %td
               = text_field_tag "#{name}[short_name]", article.short_name, placeholder: article.suggested_short_name,
                 maxlength: 40, class: 'form-control', 'aria-label': Article.human_attribute_name(:short_name)

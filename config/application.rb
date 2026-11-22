@@ -59,6 +59,8 @@ module Botenstoff
     config.x.debug_email_address = ENV.fetch('DEBUG_EMAIL_ADDRESS', 'georf@georf.de')
     # LibreOffice wandelt hochgeladene Texte (doc, docx, odt) in HTML um, siehe ArticleText
     config.x.soffice_path = ENV.fetch('SOFFICE_PATH', 'soffice')
+    # WeasyPrint setzt das Entwurf-PDF, siehe DraftRenderer (pdftotext aus poppler-utils prüft die Seiten)
+    config.x.weasyprint_path = ENV.fetch('WEASYPRINT_PATH', 'weasyprint')
 
     config.generators do |g|
       g.system_tests    nil

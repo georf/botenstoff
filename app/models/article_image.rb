@@ -3,11 +3,14 @@
 # Verwendung eines Bildes in einem Artikel mit Reihenfolge (F1, F2, …). Ein Bild gehört zu dem Artikel, in dem es
 # hochgeladen wurde (Image#article), kann aber in weiteren Artikeln derselben Ausgabe verwendet werden.
 class ArticleImage < ApplicationRecord
+  enum :size, { small: 'small', medium: 'medium', large: 'large' }, prefix: :size, validate: true
+
   belongs_to :article, touch: true
   belongs_to :image
 
   before_validation { self.position ||= (article&.article_images&.maximum(:position) || 0) + 1 }
   validate :same_issue
+  validates :paragraph, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   schema_validations
 

@@ -1,0 +1,76 @@
+!!!
+%html{ lang: 'de' }
+  %head
+    %meta{ charset: 'utf-8' }
+    %title= t('draft.title', issue: @issue.title)
+    :css
+      @page {
+        size: A4;
+        margin: 14mm 14mm 14mm 14mm;
+        @top-left { content: "Unser Dorfbote"; font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
+        @top-right { content: "#{[@issue.month_label, 'Seite'].compact.join(' · ')} " counter(page); font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
+      }
+      @page :first {
+        @top-left { content: none; }
+        @top-right { content: none; }
+      }
+      body { font: 9.5pt/1.22 "DejaVu Serif Condensed", "DejaVu Serif", serif; color: #231f20; margin: 0; }
+      .masthead { display: flex; align-items: center; gap: 6mm; border-bottom: 0.6mm solid #007a38; padding-bottom: 3mm; margin-bottom: 5mm; }
+      .masthead img { height: 26mm; }
+      .masthead .name { font: bold 34pt "DejaVu Serif", serif; color: #007a38; line-height: 1; }
+      .masthead .line { display: flex; justify-content: space-between; font-size: 9pt; margin-top: 2mm; }
+      .masthead .info { flex: 1; }
+      .new-page { break-before: page; }
+      article { margin-bottom: 6mm; }
+      article.layout-box { border: 0.35mm solid #007a38; padding: 2.5mm 3mm; break-inside: avoid; }
+      article.layout-box h2, article.layout-list h2 { font-size: 10pt; font-style: normal; text-align: left; color: #231f20; margin-bottom: 1.5mm; }
+      article.layout-list .body p, article.layout-box .body p { margin: 0; }
+      article.layout-list .body, article.layout-box .body { font-size: 8.5pt; text-align: left; }
+      article h2 { text-align: center; color: #007a38; font: italic bold 16pt/1.2 "DejaVu Sans Condensed", sans-serif; margin: 0 0 3mm; hyphens: manual; }
+      .body { column-gap: 5mm; text-align: justify; hyphens: auto; }
+      .columns-3 { columns: 3; }
+      .columns-2 { columns: 2; }
+      .columns-1 { columns: 1; }
+      .columns-4 { columns: 4; }
+      .body p { margin: 0 0 1.8mm; orphans: 2; widows: 2; }
+      .body ul, .body ol { margin: 0 0 2.2mm; padding-left: 4mm; }
+      .body .author { text-align: right; }
+      figure { display: table; margin: 1mm auto 3mm; position: relative; break-inside: avoid; }
+      figure img { display: block; max-width: 100%; max-height: 62mm; width: auto; height: auto; }
+      figure.size-small img { max-height: 40mm; }
+      figure.size-large img { max-height: 95mm; }
+      figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
+      .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
+      .empty-page { margin-top: 100mm; text-align: center; color: #9a9a9a; font: italic 14pt "DejaVu Sans Condensed", sans-serif; }
+  %body
+    .masthead
+      %img{ src: "file://#{@wappen_path}", alt: '' }
+      .info
+        .name Unser Dorfbote
+        .line
+          %span= t('draft.subtitle')
+          %span= [@issue.title, @issue.month_label].compact.join(' | ')
+    - @pages.each do |page|
+      - if page[:empty]
+        .empty-page{ class: page[:number] == 1 ? '' : 'new-page' }= t('draft.empty_page', number: page[:number])
+      - page[:articles].each_with_index do |draft_article, index|
+        - new_page = index.zero? && !page[:continued] && page[:number] > 1
+        %article{ class: ["layout-#{draft_article.layout_style}", ('new-page' if new_page)] }
+          %h2= draft_article.heading
+          .body{ class: "columns-#{draft_article.columns}" }
+            - if draft_article.text?
+              - draft_article.items.each do |item|
+                - if item.is_a?(DraftArticle::Figure)
+                  %figure{ class: "size-#{item.size}" }
+                    %img{ src: item.path, alt: '' }
+                    %figcaption= t('draft.photo', photographer: item.photographer.presence || t('draft.photographer_missing'))
+                - elsif item.author
+                  != item.html.sub('<p>', '<p class="author">')
+                - else
+                  != item.html
+            - else
+              .missing= t('draft.text_missing')
+          -# ohne Text belegt ein mehrseitig geplanter Beitrag trotzdem seine Seiten
+          - unless draft_article.text?
+            - (draft_article.article.last_page - draft_article.article.page_from).times do
+              .missing.new-page= t('draft.text_missing_continued', title: draft_article.heading)

@@ -237,3 +237,11 @@ details > summary {
   font-size: 1rem;
   word-break: break-all;
 }
+
+// Entwurf-PDF
+.draft-preview {
+  width: 100%;
+  height: 85vh;
+  border: 1px solid $border-color;
+  background: #fff;
+}

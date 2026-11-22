@@ -88,6 +88,17 @@ module ArticleText
     fragment.to_html.strip
   end
 
+  # Absätze und Listen des Fließtextes ohne Überschrift und alte Foto-Platzhalter (für Layout und Bildpositionen)
+  def self.body_blocks(html)
+    Nokogiri::HTML5.fragment(remove_photo_placeholders(html)).children.select do |node|
+      node.element? && node.name != 'h2' && node.text.strip.present?
+    end
+  end
+
+  def self.heading(html)
+    Nokogiri::HTML5.fragment(html.to_s).at_css('h2')&.text&.squish.presence
+  end
+
   def self.text_blank?(html)
     Nokogiri::HTML5.fragment(html.to_s).text.strip.empty?
   end

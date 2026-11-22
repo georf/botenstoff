@@ -11,6 +11,8 @@ class ImageVersion < ApplicationRecord
   has_one_attached :file do |attachable|
     attachable.variant :thumb, resize_to_limit: [400, 400], format: :jpeg, preprocessed: false
     attachable.variant :preview, resize_to_limit: [1600, 1600], format: :jpeg, preprocessed: false
+    # für das Entwurf-PDF: reicht für eine Spalte, hält das PDF klein
+    attachable.variant :draft, resize_to_limit: [1000, 1000], format: :jpeg, preprocessed: false
   end
 
   auto_strip_attributes :note

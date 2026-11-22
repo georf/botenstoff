@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require 'simplecov'
+SimpleCov.start('rails')
+SimpleCov.skip('/app/models/concerns/schema_validations.rb')
 
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'
