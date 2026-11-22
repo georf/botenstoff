@@ -1,6 +1,8 @@
 - content_for(:title, t('.title'))
 .row.justify-content-center
   .col-md-8.col-lg-6
+    .text-center.mb-4
+      = image_tag 'wappen.svg', alt: t('.coat_of_arms'), class: 'login-logo'
     .card
       .card-body.p-4
         %h1.h2.mb-4= t('.title')

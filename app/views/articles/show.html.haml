@@ -12,8 +12,8 @@
     %p= t('.no_files')
   - else
     - latest = @article_files.first
-    .card.border-success
-      .card-header.bg-success.text-white.fs-5= t('.latest_file')
+    .card.card-current
+      .card-header.fs-5= t('.latest_file')
       .card-body
         = render 'article_files/article_file', article_file: latest, number: @article_files.size
         = link_to t('.download'), article_file_path(latest), class: 'btn btn-success btn-lg mt-2'

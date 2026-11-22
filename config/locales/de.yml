@@ -50,11 +50,13 @@ de:
       account: Mein Konto
       issues: Ausgaben
       logout: Abmelden
+      subtitle: Redaktion Dorfbote Admannshagen-Bargeshagen
       users: Benutzer
   sessions:
     rate_limited: Zu viele Versuche. Bitte warten Sie ein paar Minuten.
     new:
       title: Anmelden
+      coat_of_arms: Wappen der Gemeinde Admannshagen-Bargeshagen
       email_address: E-Mail-Adresse
       password: Passwort
       submit: Anmelden
@@ -135,7 +137,7 @@ de:
   article_files:
     article_file:
       version: 'Fassung %{number}'
-      meta: 'von %{user} am %{time} Uhr'
+      meta: 'von %{user} am %{time}'
     form:
       file_hint: Word (.doc, .docx), OpenDocument (.odt) oder PDF, höchstens 20 MB.
       note_hint: z. B. „nach der Rechtschreibprüfung“

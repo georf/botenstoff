@@ -63,4 +63,7 @@ Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` v
 
 ## Lizenz
 
+Wappen und Farben gehören der Gemeinde Admannshagen-Bargeshagen (`app/assets/images/wappen.svg`,
+`public/icon.*`) und sind von der Lizenz des Codes ausgenommen.
+
 Bootstrap (vendor/assets/stylesheets/bootstrap5) steht unter der MIT-Lizenz.

@@ -1,21 +1,98 @@
 // Botenstoff: große Schrift, große Klickflächen, gute Kontraste (Zielgruppe: ältere Redakteure)
+// Farben aus Wappen und Flagge der Gemeinde Admannshagen-Bargeshagen
+// (agent_notes/admannshagen-bargeshagen, Wappen_Satz_A4_io.pdf):
+$wappen-gruen: #007a38; // Dach, Fachwerk und Lindenblätter im Wappen
+$flaggen-gruen: #00a650; // Flaggentuch
+$wappen-gelb: #fff200; // Schildgrund
+$wappen-schwarz: #231f20; // Konturen
+
 $font-size-base: 1.25rem;
 $line-height-base: 1.6;
-$primary: #1d4f7a;
-$success: #2c6e2f;
-$warning: #b35c00;
+$primary: $wappen-gruen;
+$success: $wappen-gruen;
+$warning: #b35c00; // orange statt Gelb: Warnungen sollen sich vom Wappengelb abheben
 $danger: #a4161a;
-$body-color: #1b1b1b;
+$body-color: $wappen-schwarz;
+$link-color: #00612d; // Wappengrün, etwas dunkler für Fließtext-Links
 $link-decoration: underline;
+$focus-ring-color: rgba($wappen-gruen, .45);
+$focus-ring-width: .3rem;
 $btn-padding-y: .6rem;
 $btn-padding-x: 1.2rem;
 $input-padding-y: .6rem;
 $enable-shadows: false;
+$navbar-dark-color: #fff;
+$navbar-dark-hover-color: $wappen-gelb;
+$navbar-dark-active-color: $wappen-gelb;
+$navbar-dark-brand-color: $wappen-gelb;
+$navbar-dark-brand-hover-color: $wappen-gelb;
 
 @import 'bootstrap5/bootstrap';
 
 body {
-  background: #f6f4ef;
+  background: #fbfaf2;
+}
+
+// Kopfzeile in den Farben der Flagge, gelbe Kante wie der Schildgrund
+.site-header {
+  background: $wappen-gruen;
+  border-bottom: .4rem solid $wappen-gelb;
+
+  > .container {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+  }
+
+  .nav-link {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+}
+
+// auf schmalen Bildschirmen steht die Navigation unter dem Wappen
+@include media-breakpoint-down(md) {
+  .site-header .navbar-nav {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .site-subtitle {
+    display: none !important;
+  }
+}
+
+.site-logo {
+  height: 3.5rem;
+  width: auto;
+}
+
+.site-title {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.site-subtitle {
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 400;
+  opacity: .9;
+  white-space: normal;
+}
+
+.login-logo {
+  height: 9rem;
+  width: auto;
+}
+
+// gelbe Markierung für die aktuelle Fassung, wie das Gelb im Wappen
+.card-current {
+  border: .2rem solid $wappen-gruen;
+
+  > .card-header {
+    background: $wappen-gelb;
+    color: $wappen-schwarz;
+    font-weight: 700;
+  }
 }
 
 main {
@@ -25,6 +102,7 @@ main {
 .navbar-brand {
   font-weight: 700;
   letter-spacing: .02em;
+  white-space: normal;
 }
 
 .card {
