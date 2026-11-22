@@ -67,6 +67,7 @@ RSpec.describe 'Images' do
     get image_version_path(version, variant: :thumb)
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq('image/jpeg')
-    expect(MiniMagick::Image.read(response.body).dimensions).to eq([400, 267])
+    thumb = Vips::Image.new_from_buffer(response.body, '')
+    expect([thumb.width, thumb.height]).to eq([400, 267])
   end
 end

@@ -2,7 +2,7 @@
 
 # Eine hochgeladene Datei (Version) eines Bildes. Breite und Höhe werden beim Speichern ausgelesen.
 class ImageVersion < ApplicationRecord
-  CONTENT_TYPES = %w[image/jpeg image/png image/tiff image/webp image/heic image/heif].freeze
+  CONTENT_TYPES = %w[image/jpeg image/png image/tiff image/webp image/heic image/heif image/avif].freeze
   MAX_SIZE = 50.megabytes
   MIN_LONGEST_SIDE = 1000
 
@@ -38,8 +38,11 @@ class ImageVersion < ApplicationRecord
     path = uploaded_path(change.attachable)
     return if path.blank?
 
-    self.width, self.height = MiniMagick::Image.new(path).dimensions
-  rescue MiniMagick::Error, MiniMagick::Invalid
+    # liest nur den Dateikopf, das Bild wird dafür nicht dekodiert
+    image = Vips::Image.new_from_file(path.to_s)
+    self.width = image.width
+    self.height = image.height
+  rescue Vips::Error
     self.width = self.height = nil
   end
 

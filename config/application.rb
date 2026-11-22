@@ -52,7 +52,7 @@ module Botenstoff
     config.mission_control.jobs.http_basic_auth_enabled = false
     config.mission_control.jobs.base_controller_class = 'AdminController'
 
-    config.active_storage.variant_processor = :mini_magick
+    config.active_storage.variant_processor = :vips
     # files are only delivered by our own controllers (login required), see FileDelivery
     config.active_storage.draw_routes = false
 

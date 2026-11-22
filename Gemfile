@@ -26,7 +26,7 @@ gem 'valid_email2' # validate emails
 gem 'image_processing' # active storage variants
 gem 'diff-lcs' # Wortvergleich zwischen Textfassungen
 gem 'rubyzip' # ZIP und docx für die Druckerei
-gem 'mini_magick' # image processing with imagemagick (dimensions, variants)
+gem 'ruby-vips' # Bildverarbeitung mit libvips (Maße, Vorschaubilder)
 
 gem 'solid_queue' # background jobs
 gem 'mission_control-jobs' # control page for background jobs

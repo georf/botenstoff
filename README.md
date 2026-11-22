@@ -27,14 +27,14 @@ Bildunterschrift hinterlegt.
 
 ## Technik
 
-Ruby 4.0 (über [mise](https://mise.jdx.dev)), Rails 8.1, PostgreSQL, Active Storage (ImageMagick über
-mini_magick), solid_queue, Propshaft, Importmap, Turbo/Stimulus, Bootstrap 5 (Dart Sass), HAML, simple_form,
+Ruby 4.0 (über [mise](https://mise.jdx.dev)), Rails 8.1, PostgreSQL, Active Storage (libvips über
+ruby-vips), solid_queue, Propshaft, Importmap, Turbo/Stimulus, Bootstrap 5 (Dart Sass), HAML, simple_form,
 cancancan.
 
 ## Entwicklung
 
-Voraussetzungen: mise, PostgreSQL, ImageMagick, LibreOffice (Writer, `soffice` im PATH), WeasyPrint,
-poppler-utils (`pdftotext`), DejaVu-Schriften.
+Voraussetzungen: mise, PostgreSQL, libvips (mit libheif für iPhone-Fotos), LibreOffice (Writer, `soffice` im
+PATH), WeasyPrint, poppler-utils (`pdftotext`), DejaVu-Schriften.
 
 ```sh
 # Datenbank-Benutzer (einmalig)
@@ -71,8 +71,8 @@ laufen als systemd-Dienste. Benötigte Umgebungsvariablen in Produktion:
 - optional `SOFFICE_PATH` (Pfad zu LibreOffice, Standard `soffice`)
 - optional `WEASYPRINT_PATH` (Pfad zu WeasyPrint, Standard `weasyprint`)
 
-Auf dem Server werden benötigt (Debian): `imagemagick`, `libreoffice-writer-nogui`, `weasyprint`, `poppler-utils`,
-`fonts-dejavu-core`, `fonts-dejavu-extra`. Ältere Uploads ohne umgewandelten Text: `bin/rails botenstoff:convert_texts`.
+Auf dem Server werden benötigt (Debian): `libvips42` (bzw. `libvips42t64`), `libheif-plugin-libde265`,
+`libreoffice-writer-nogui`, `weasyprint`, `poppler-utils`, `fonts-dejavu-core`, `fonts-dejavu-extra`. Ältere Uploads ohne umgewandelten Text: `bin/rails botenstoff:convert_texts`.
 
 Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` verlinkt) und müssen gesichert werden.
 
