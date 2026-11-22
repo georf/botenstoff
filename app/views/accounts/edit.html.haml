@@ -1,0 +1,15 @@
+- content_for(:title, t('.title'))
+%h1= t('.title')
+%p.lead= t('.hello', name: @user.name, email: @user.email_address)
+.row
+  .col-lg-7
+    .card
+      .card-body
+        %h2.h4= t('.change_password')
+        = simple_form_for @user, url: account_path, method: :patch do |f|
+          = render 'shared/errors', record: @user
+          = f.input :password_challenge, as: :password, required: true, input_html: { autocomplete: 'current-password' }
+          = f.input :password, label: t('.new_password'), required: true, input_html: { autocomplete: 'new-password' },
+            hint: t('users.form.password_hint', min: User::MIN_PASSWORD_LENGTH)
+          = f.input :password_confirmation, required: true, input_html: { autocomplete: 'new-password' }
+          = f.button :submit, t('.submit'), class: 'btn-primary btn-lg'

@@ -1,0 +1,14 @@
+- version = image.latest_version
+.card.h-100{ class: image.problems? ? 'border-warning border-3' : '' }
+  = link_to image_path(image), class: 'text-center d-block p-2' do
+    = image_tag image_version_path(version, variant: :thumb), alt: image.caption.to_s, class: 'image-thumb', loading: 'lazy'
+  .card-body
+    = render 'images/problems', image:
+    %div
+      %strong= "#{Image.human_attribute_name(:photographer)}:"
+      = image.photographer.presence || '–'
+    - if image.caption.present?
+      %p.mb-1= image.caption
+    .text-body-secondary
+      = t('images.card.meta', count: image.image_versions.size, width: version.width, height: version.height)
+    = link_to t('images.card.open'), image_path(image), class: 'btn btn-outline-primary mt-2'

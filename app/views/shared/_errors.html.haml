@@ -1,0 +1,6 @@
+- if record.errors.any?
+  .alert.alert-danger
+    %strong= t('shared.errors.heading')
+    %ul.mb-0
+      - record.errors.full_messages.uniq.each do |message|
+        %li= message

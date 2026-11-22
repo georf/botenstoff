@@ -1,0 +1,53 @@
+- content_for(:title, t('.title'))
+- version = @image.latest_version
+= render 'shared/back', path: article_path(@image.article, anchor: 'bilder'), label: @image.article.title
+%h1= t('.title')
+= render 'images/problems', image: @image
+.row.mt-3
+  .col-lg-7.mb-4
+    = image_tag image_version_path(version, variant: :preview), alt: @image.caption.to_s, class: 'image-preview border'
+    %p.mt-2
+      = link_to t('.download'), image_version_path(version), class: 'btn btn-success btn-lg'
+  .col-lg-5
+    .card
+      .card-body
+        %h2.h4= t('.details')
+        = simple_form_for @image do |f|
+          = render 'shared/errors', record: @image
+          = f.input :photographer, required: true, hint: t('images.form.photographer_hint')
+          = f.input :caption, as: :text, input_html: { rows: 3 }
+          - if can?(:update, @image)
+            = f.button :submit, t('.save'), class: 'btn-primary btn-lg'
+
+%section.mt-4
+  %h2= t('.versions')
+  %ul.list-unstyled.version-list
+    - @image_versions.each_with_index do |image_version, index|
+      %li.d-flex.flex-wrap.justify-content-between.align-items-center.gap-2
+        %div
+          .fs-5
+            %strong= t('article_files.article_file.version', number: @image_versions.size - index)
+            - if image_version.note.present?
+              = "– #{image_version.note}"
+            - if index.zero?
+              %span.badge.bg-success= t('.current')
+          .text-body-secondary
+            = t('article_files.article_file.meta', user: image_version.user.name,
+              time: l(image_version.created_at, format: :short))
+            = "· #{image_version.width} × #{image_version.height} px"
+            = "· #{number_to_human_size(image_version.file.byte_size)}"
+            - if image_version.too_small?
+              %span.problem= "· #{t('.too_small')}"
+        = link_to t('.download'), image_version_path(image_version), class: 'btn btn-outline-secondary'
+  - if can?(:create, ImageVersion)
+    .card.mt-4
+      .card-body
+        %h3.h4= t('.new_version')
+        %p.text-body-secondary= t('.new_version_hint')
+        = simple_form_for [@image, @image_version], html: { multipart: true } do |f|
+          = render 'shared/errors', record: @image_version
+          = f.input :file, as: :file, required: true, hint: t('images.form.file_hint', min: ImageVersion::MIN_LONGEST_SIDE),
+            input_html: { accept: 'image/*', class: 'form-control-lg' }
+          = f.input :note
+          = f.button :submit, t('.upload'), class: 'btn-primary btn-lg',
+            data: { turbo_submits_with: t('shared.uploading') }

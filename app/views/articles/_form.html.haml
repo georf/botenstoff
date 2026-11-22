@@ -1,0 +1,6 @@
+= simple_form_for article, url: article.new_record? ? issue_articles_path(article.issue) : article_path(article) do |f|
+  = render 'shared/errors', record: article
+  = f.input :title, input_html: { autofocus: true }
+  - if article.persisted?
+    = f.association :issue, collection: Issue.sorted, include_blank: false, hint: t('articles.form.issue_hint')
+  = f.button :submit, class: 'btn-primary btn-lg'

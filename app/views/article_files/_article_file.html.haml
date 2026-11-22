@@ -1,0 +1,7 @@
+%div
+  .fs-5
+    %strong= t('article_files.article_file.version', number:)
+    = "– #{article_file.note}"
+  .text-body-secondary
+    = t('article_files.article_file.meta', user: article_file.user.name, time: l(article_file.created_at, format: :short))
+    = "· #{article_file.file.filename} (#{article_file.type_label}, #{number_to_human_size(article_file.file.byte_size)})"

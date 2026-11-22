@@ -1,0 +1,17 @@
+- content_for(:title, t('.title'))
+.d-flex.flex-wrap.justify-content-between.align-items-center.gap-3.mb-4
+  %h1.mb-0= t('.title')
+  - if can?(:create, Issue)
+    = link_to t('.new'), new_issue_path, class: 'btn btn-primary btn-lg'
+- if @issues.empty?
+  %p.lead= t('.empty')
+- else
+  .list-group
+    - @issues.each do |issue|
+      = link_to issue, class: 'list-group-item list-group-item-action py-3' do
+        .d-flex.flex-wrap.justify-content-between.gap-2
+          %span.fs-4.fw-semibold= issue.title
+          %span.text-body-secondary
+            = t('.articles', count: issue.articles.size)
+            - if issue.published_on
+              = "· #{t('.published_on', date: l(issue.published_on))}"

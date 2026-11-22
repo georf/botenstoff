@@ -1,0 +1,26 @@
+!!!
+%html{ lang: 'de' }
+  %head
+    %title= [content_for(:title), 'Botenstoff'].compact_blank.join(' – ')
+    %meta{ name: 'viewport', content: 'width=device-width,initial-scale=1' }
+    %meta{ name: 'robots', content: 'noindex, nofollow' }
+    = csrf_meta_tags
+    = csp_meta_tag
+    %link{ rel: 'icon', href: '/icon.png', type: 'image/png' }
+    = stylesheet_link_tag 'application', 'data-turbo-track': 'reload'
+    = javascript_importmap_tags
+  %body
+    %nav.navbar.navbar-expand.navbar-dark.bg-primary.mb-4
+      .container
+        = link_to 'Botenstoff', root_path, class: 'navbar-brand'
+        - if authenticated?
+          %ul.navbar-nav.ms-auto.flex-wrap
+            %li.nav-item= link_to t('.issues'), issues_path, class: 'nav-link'
+            - if can?(:manage, User)
+              %li.nav-item= link_to t('.users'), users_path, class: 'nav-link'
+            %li.nav-item= link_to t('.account'), edit_account_path, class: 'nav-link'
+            %li.nav-item= button_to t('.logout'), session_path, method: :delete, class: 'btn btn-link nav-link'
+    %main.container
+      - flash.each do |type, message|
+        .alert{ class: type.to_s == 'alert' ? 'alert-danger' : 'alert-success', role: 'alert' }= message
+      = yield

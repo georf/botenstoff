@@ -1,0 +1,7 @@
+= simple_form_for [article, article_file], html: { multipart: true } do |f|
+  = render 'shared/errors', record: article_file
+  = f.input :file, as: :file, required: true, hint: t('article_files.form.file_hint'),
+    input_html: { accept: ArticleFile::ACCEPT, class: 'form-control-lg' }
+  = f.input :note, hint: t('article_files.form.note_hint')
+  = f.button :submit, t('article_files.form.submit'), class: 'btn-primary btn-lg',
+    data: { turbo_submits_with: t('shared.uploading') }

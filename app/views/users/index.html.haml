@@ -1,0 +1,21 @@
+- content_for(:title, t('.title'))
+.d-flex.flex-wrap.justify-content-between.align-items-center.gap-3.mb-4
+  %h1.mb-0= t('.title')
+  = link_to t('.new'), new_user_path, class: 'btn btn-primary btn-lg'
+%table.table.table-striped.align-middle
+  %thead
+    %tr
+      %th= User.human_attribute_name(:name)
+      %th= User.human_attribute_name(:email_address)
+      %th= t('.role')
+      %th
+  %tbody
+    - @users.each do |user|
+      %tr{ class: user.active? ? '' : 'text-body-secondary' }
+        %td
+          = user.name
+          - unless user.active?
+            %span.badge.bg-secondary= t('.inactive')
+        %td= user.email_address
+        %td= user.admin? ? t('.admin') : t('.editor')
+        %td.text-end= link_to t('.edit'), edit_user_path(user), class: 'btn btn-outline-primary'

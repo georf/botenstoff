@@ -1,0 +1,25 @@
+# Ignore bundler config.
+/.bundle
+
+# Ignore all logfiles and tempfiles.
+/log/*
+!/log/.keep
+/tmp
+/.rsync_cache/
+/public/assets/
+
+# Active Storage uploads (development)
+/storage/*
+!/storage/.keep
+
+# CSS of dartsass-rails (bin/rails dartsass:build or bin/dev)
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/coverage
+/.rake_tasks~
+
+# Ignore key files for decrypting credentials and more.
+/config/*.key
+
+# Lokale Agenten-Notizen
+/agent_notes/

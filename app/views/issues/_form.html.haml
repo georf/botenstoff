@@ -1,0 +1,5 @@
+= simple_form_for issue do |f|
+  = render 'shared/errors', record: issue
+  = f.input :title, hint: t('issues.form.title_hint'), input_html: { autofocus: true }
+  = f.input :published_on, as: :date, html5: true
+  = f.button :submit, class: 'btn-primary btn-lg'

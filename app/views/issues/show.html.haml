@@ -1,0 +1,24 @@
+- content_for(:title, @issue.title)
+= render 'shared/back', path: issues_path, label: t('issues.index.title')
+.d-flex.flex-wrap.justify-content-between.align-items-center.gap-3.mb-2
+  %h1.mb-0= t('.title', title: @issue.title)
+  .d-flex.gap-2
+    - if can?(:update, @issue)
+      = link_to t('.edit'), edit_issue_path(@issue), class: 'btn btn-outline-primary'
+    - if can?(:create, Article)
+      = link_to t('.new_article'), new_issue_article_path(@issue), class: 'btn btn-primary btn-lg'
+- if @issue.published_on
+  %p.text-body-secondary= t('issues.index.published_on', date: l(@issue.published_on))
+- if @articles.empty?
+  %p.lead.mt-4= t('.empty')
+- else
+  .list-group.mt-4
+    - @articles.each do |article|
+      = link_to article, class: 'list-group-item list-group-item-action py-3' do
+        .fs-4.fw-semibold= article.title
+        .text-body-secondary
+          = t('.files', count: article.article_files.size)
+          = "· #{t('.images', count: article.images.size)}"
+        - problems = article.images_with_problems.size
+        - if problems.positive?
+          %span.badge.badge-problem.mt-2= t('.images_with_problems', count: problems)

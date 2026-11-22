@@ -1,0 +1,748 @@
+AllCops:
+  Exclude:
+  - agent_notes/**/*
+  - app/models/concerns/schema_validations.rb
+  - config/initializers/simple_form.rb
+  - config/initializers/simple_form_bootstrap.rb
+  - db/schema.rb
+  - lib/generators/**/templates/**/*
+  - lib/templates/**/*
+  - node_modules/**/*
+  - spec/fixtures/**/*
+  - tmp/**/*
+  - vendor/**/*
+  TargetRailsVersion: 8.1
+  TargetRubyVersion: 4.0
+Bundler/OrderedGems:
+  Enabled: false
+FactoryBot/AssociationStyle:
+  Enabled: true
+FactoryBot/ConsistentParenthesesStyle:
+  Enabled: true
+FactoryBot/ExcessiveCreateList:
+  Enabled: false
+FactoryBot/FactoryAssociationWithStrategy:
+  Enabled: true
+FactoryBot/FactoryNameStyle:
+  Enabled: true
+FactoryBot/IdSequence:
+  Enabled: true
+FactoryBot/RedundantFactoryOption:
+  Enabled: true
+FactoryBot/SyntaxMethods:
+  Enabled: true
+Gemspec/AddRuntimeDependency:
+  Enabled: true
+Gemspec/AttributeAssignment:
+  Enabled: true
+Gemspec/DeprecatedAttributeAssignment:
+  Enabled: true
+Gemspec/DevelopmentDependencies:
+  Enabled: true
+Gemspec/RequireMFA:
+  Enabled: false
+Gemspec/RequiredRubyVersion:
+  Enabled: false
+Layout/EmptyLineAfterMagicComment:
+  Enabled: true
+Layout/EmptyLinesAfterModuleInclusion:
+  Enabled: true
+Layout/LineContinuationLeadingSpace:
+  Enabled: true
+Layout/LineContinuationSpacing:
+  Enabled: true
+Layout/LineEndStringConcatenationIndentation:
+  Enabled: true
+Layout/LineLength:
+  Exclude:
+  - db/migrate/*
+  - db/seeds.rb
+  - Gemfile
+  Max: 120
+Layout/SpaceBeforeBrackets:
+  Enabled: true
+Lint/AmbiguousAssignment:
+  Enabled: true
+Lint/AmbiguousOperatorPrecedence:
+  Enabled: true
+Lint/AmbiguousRange:
+  Enabled: true
+Lint/ArgumentMismatch:
+  Enabled: true
+Lint/ArrayLiteralInRegexp:
+  Enabled: true
+Lint/ConstantOverwrittenInRescue:
+  Enabled: true
+Lint/ConstantReassignment:
+  Enabled: true
+Lint/CopDirectiveSyntax:
+  Enabled: true
+Lint/DataDefineOverride:
+  Enabled: true
+Lint/DeprecatedConstants:
+  Enabled: true
+Lint/DeprecatedReference:
+  Enabled: true
+Lint/DuplicateBranch:
+  Enabled: true
+Lint/DuplicateMagicComment:
+  Enabled: true
+Lint/DuplicateMatchPattern:
+  Enabled: true
+Lint/DuplicateRegexpCharacterClassElement:
+  Enabled: true
+Lint/DuplicateSetElement:
+  Enabled: true
+Lint/EmptyBlock:
+  Enabled: true
+Lint/EmptyClass:
+  Enabled: true
+Lint/EmptyInPattern:
+  Enabled: true
+Lint/HashNewWithKeywordArgumentsAsDefault:
+  Enabled: true
+Lint/IncompatibleIoSelectWithFiberScheduler:
+  Enabled: true
+Lint/ItWithoutArgumentsInBlock:
+  Enabled: true
+Lint/LambdaWithoutLiteralBlock:
+  Enabled: true
+Lint/LiteralAssignmentInCondition:
+  Enabled: true
+Lint/MisplacedMagicComment:
+  Enabled: true
+Lint/MixedCaseRange:
+  Enabled: true
+Lint/NameTypo:
+  Enabled: true
+Lint/NoReturnInBeginEndBlocks:
+  Enabled: true
+Lint/NonAtomicFileOperation:
+  Enabled: true
+Lint/NumberedParameterAssignment:
+  Enabled: true
+Lint/NumericOperationWithConstantResult:
+  Enabled: true
+Lint/OrAssignmentToConstant:
+  Enabled: true
+Lint/RedundantDirGlobSort:
+  Enabled: true
+Lint/RedundantRegexpQuantifiers:
+  Enabled: true
+Lint/RedundantTypeConversion:
+  Enabled: true
+Lint/RefinementImportMethods:
+  Enabled: true
+Lint/RequireRangeParentheses:
+  Enabled: true
+Lint/RequireRelativeSelfPath:
+  Enabled: true
+Lint/SharedMutableDefault:
+  Enabled: true
+Lint/SuperArgumentMismatch:
+  Enabled: true
+Lint/SuppressedExceptionInNumberConversion:
+  Enabled: true
+Lint/SymbolConversion:
+  Enabled: true
+Lint/ToEnumArguments:
+  Enabled: true
+Lint/TripleQuotes:
+  Enabled: true
+Lint/UnescapedBracketInRegexp:
+  Enabled: true
+Lint/UnexpectedBlockArity:
+  Enabled: true
+Lint/UnmodifiedReduceAccumulator:
+  Enabled: true
+Lint/UnreachablePatternBranch:
+  Enabled: true
+Lint/UselessAssignment:
+  AutoCorrect: false
+Lint/UselessConstantScoping:
+  Enabled: true
+Lint/UselessDefaultValueArgument:
+  Enabled: true
+Lint/UselessDefined:
+  Enabled: true
+Lint/UselessNumericOperation:
+  Enabled: true
+Lint/UselessOr:
+  Enabled: true
+Lint/UselessRescue:
+  Enabled: true
+Lint/UselessRuby2Keywords:
+  Enabled: true
+Metrics/AbcSize:
+  Enabled: false
+Metrics/BlockLength:
+  Enabled: false
+Metrics/BlockNesting:
+  Exclude:
+  - config/application.rb
+Metrics/ClassLength:
+  Enabled: false
+Metrics/CollectionLiteralLength:
+  Enabled: true
+Metrics/CyclomaticComplexity:
+  Enabled: false
+Metrics/MethodLength:
+  Exclude:
+  - db/migrate/*.rb
+  Max: 100
+Metrics/ModuleLength:
+  Enabled: false
+Metrics/ParameterLists:
+  Enabled: false
+Metrics/PerceivedComplexity:
+  Max: 30
+Naming/BlockForwarding:
+  Enabled: true
+Naming/MethodParameterName:
+  Enabled: false
+Naming/PredicateMethod:
+  Enabled: false
+Naming/VariableNumber:
+  Enabled: false
+Performance/AncestorsInclude:
+  Enabled: true
+Performance/BigDecimalWithNumericArgument:
+  Enabled: true
+Performance/BlockGivenWithExplicitBlock:
+  Enabled: true
+Performance/CollectionLiteralInLoop:
+  Enabled: true
+Performance/ConcurrentMonotonicTime:
+  Enabled: true
+Performance/ConstantRegexp:
+  Enabled: true
+Performance/MapCompact:
+  Enabled: true
+Performance/MapMethodChain:
+  Enabled: true
+Performance/MethodObjectAsBlock:
+  Enabled: true
+Performance/RedundantEqualityComparisonBlock:
+  Enabled: true
+Performance/RedundantSortBlock:
+  Enabled: true
+Performance/RedundantSplitRegexpArgument:
+  Enabled: true
+Performance/RedundantStringChars:
+  Enabled: true
+Performance/ReverseFirst:
+  Enabled: true
+Performance/SortReverse:
+  Enabled: true
+Performance/Squeeze:
+  Enabled: true
+Performance/StringBytesize:
+  Enabled: true
+Performance/StringIdentifierArgument:
+  Enabled: true
+Performance/StringInclude:
+  Enabled: true
+Performance/Sum:
+  Enabled: true
+Performance/ZipWithoutBlock:
+  Enabled: true
+RSpec/AnyInstance:
+  Enabled: false
+RSpec/BeEmpty:
+  Enabled: true
+RSpec/BeEq:
+  Enabled: true
+RSpec/BeNil:
+  Enabled: true
+RSpec/ChangeByZero:
+  Enabled: true
+RSpec/ContainExactly:
+  Enabled: true
+RSpec/DiscardedMatcher:
+  Enabled: true
+RSpec/DuplicatedMetadata:
+  Enabled: true
+RSpec/EmptyExampleGroup:
+  Enabled: false
+RSpec/EmptyMetadata:
+  Enabled: true
+RSpec/EmptyOutput:
+  Enabled: true
+RSpec/Eq:
+  Enabled: true
+RSpec/ExampleLength:
+  Enabled: false
+RSpec/ExcessiveDocstringSpacing:
+  Enabled: true
+RSpec/Focus:
+  AutoCorrect: false
+RSpec/IdenticalEqualityAssertion:
+  Enabled: true
+RSpec/IncludeExamples:
+  Enabled: true
+RSpec/IndexedLet:
+  Enabled: false
+RSpec/IsExpectedSpecify:
+  Enabled: true
+RSpec/LeakyLocalVariable:
+  Enabled: true
+RSpec/LetSetup:
+  Enabled: false
+RSpec/MatchArray:
+  Enabled: true
+RSpec/MatchWithSimpleRegex:
+  Enabled: true
+RSpec/MessageSpies:
+  Enabled: false
+RSpec/MetadataStyle:
+  Enabled: true
+RSpec/MultipleExpectations:
+  Enabled: false
+RSpec/MultipleMemoizedHelpers:
+  Enabled: false
+RSpec/NestedGroups:
+  Enabled: false
+RSpec/NoExpectationExample:
+  Enabled: true
+RSpec/Output:
+  Enabled: true
+RSpec/PendingWithoutReason:
+  Enabled: true
+RSpec/ReceiveMessages:
+  Enabled: true
+RSpec/RedundantAround:
+  Enabled: true
+RSpec/RedundantPredicateMatcher:
+  Enabled: true
+RSpec/RemoveConst:
+  Enabled: true
+RSpec/RepeatedExample:
+  Enabled: false
+RSpec/RepeatedSubjectCall:
+  Enabled: true
+RSpec/ScatteredSetup:
+  Enabled: false
+RSpec/SkipBlockInsideExample:
+  Enabled: true
+RSpec/SortMetadata:
+  Enabled: true
+RSpec/SpecFilePathFormat:
+  Enabled: true
+RSpec/SpecFilePathSuffix:
+  Enabled: true
+RSpec/StubbedMock:
+  Enabled: false
+RSpec/SubjectDeclaration:
+  Enabled: true
+RSpec/UndescriptiveLiteralsDescription:
+  Enabled: true
+RSpec/VerifiedDoubleReference:
+  Enabled: true
+RSpecRails/AvoidSetupHook:
+  Enabled: true
+RSpecRails/FileFixture:
+  Enabled: true
+RSpecRails/HaveHttpStatus:
+  Enabled: true
+RSpecRails/HttpStatusNameConsistency:
+  Enabled: true
+RSpecRails/InferredSpecType:
+  Enabled: true
+RSpecRails/MinitestAssertions:
+  Enabled: true
+RSpecRails/NegationBeValid:
+  Enabled: true
+RSpecRails/ReceivePerformLater:
+  Enabled: true
+RSpecRails/TravelAround:
+  Enabled: true
+Rails:
+  Enabled: true
+Rails/ActionControllerFlashBeforeRender:
+  Enabled: true
+Rails/ActionControllerTestCase:
+  Enabled: true
+Rails/ActionOrder:
+  Enabled: true
+Rails/ActiveRecordCallbacksOrder:
+  Enabled: true
+Rails/ActiveSupportOnLoad:
+  Enabled: true
+Rails/AddColumnIndex:
+  Enabled: true
+Rails/AfterCommitOverride:
+  Enabled: true
+Rails/AttributeDefaultBlockValue:
+  Enabled: true
+Rails/BulkChangeTable:
+  Enabled: false
+Rails/CompactBlank:
+  Enabled: true
+Rails/DangerousColumnNames:
+  Enabled: true
+Rails/DeprecatedActiveModelErrorsMethods:
+  Enabled: true
+Rails/DotSeparatedKeys:
+  Enabled: true
+Rails/DuplicateAssociation:
+  Enabled: true
+Rails/DuplicateScope:
+  Enabled: true
+Rails/DurationArithmetic:
+  Enabled: true
+Rails/DynamicFindBy:
+  AutoCorrect: false
+  AllowedMethods:
+  - find_by_password_reset_token # has_secure_password (Rails 8)
+Rails/EagerEvaluationLogMessage:
+  Enabled: true
+Rails/EnumSyntax:
+  Enabled: true
+Rails/EnvLocal:
+  Enabled: true
+Rails/ExpandedDateRange:
+  Enabled: true
+Rails/FindById:
+  Enabled: true
+Rails/FindByOrAssignmentMemoization:
+  Enabled: true
+Rails/FindEach:
+  Enabled: false
+Rails/FreezeTime:
+  Enabled: true
+Rails/HelperInstanceVariable:
+  Enabled: false
+Rails/HttpStatusNameConsistency:
+  Enabled: true
+Rails/I18nLazyLookup:
+  Enabled: true
+Rails/I18nLocaleAssignment:
+  Enabled: true
+Rails/I18nLocaleTexts:
+  Enabled: false
+Rails/IgnoredColumnsAssignment:
+  Enabled: true
+Rails/Inquiry:
+  Enabled: true
+Rails/LexicallyScopedActionFilter:
+  Enabled: false
+Rails/MailerName:
+  Enabled: true
+Rails/MatchRoute:
+  Enabled: true
+Rails/MigrationClassName:
+  Enabled: true
+Rails/MultipleRoutePaths:
+  Enabled: true
+Rails/NegateInclude:
+  Enabled: true
+Rails/OrderArguments:
+  Enabled: true
+Rails/Output:
+  AutoCorrect: false
+  Exclude:
+  - config/deploy/**/*
+  - db/migrate/**/*
+Rails/OutputSafety:
+  Enabled: false
+Rails/Pluck:
+  Enabled: true
+Rails/PluckInWhere:
+  Enabled: true
+Rails/RakeEnvironment:
+  Enabled: false
+Rails/RedirectBackOrTo:
+  Enabled: true
+Rails/RedundantActiveRecordAllMethod:
+  Enabled: true
+Rails/RedundantPresenceValidationOnBelongsTo:
+  Enabled: false
+Rails/RedundantTravelBack:
+  Enabled: true
+Rails/RenderInline:
+  Enabled: true
+Rails/RenderPlainText:
+  Enabled: true
+Rails/ResponseParsedBody:
+  Enabled: true
+Rails/ReversibleMigration:
+  Enabled: false
+Rails/RootJoinChain:
+  Enabled: true
+Rails/RootPathnameMethods:
+  Enabled: true
+Rails/RootPublicPath:
+  Enabled: true
+Rails/SelectMap:
+  Enabled: true
+Rails/ShortI18n:
+  Enabled: true
+Rails/SkipsModelValidations:
+  Enabled: false
+Rails/SquishedSQLHeredocs:
+  Enabled: true
+Rails/StripHeredoc:
+  Enabled: true
+# expect() raises for missing scalar params (e.g. params[:association].present?) and changes behavior
+Rails/StrongParametersExpect:
+  Enabled: false
+Rails/ThreeStateBooleanColumn:
+  Enabled: true
+Rails/TimeZoneAssignment:
+  Enabled: true
+Rails/ToFormattedS:
+  Enabled: true
+Rails/ToSWithArgument:
+  Enabled: true
+Rails/TopLevelHashWithIndifferentAccess:
+  Enabled: true
+Rails/TransactionExitStatement:
+  Enabled: true
+Rails/UnusedIgnoredColumns:
+  Enabled: true
+Rails/UnusedRenderContent:
+  Enabled: true
+Rails/WhereEquals:
+  Enabled: true
+Rails/WhereExists:
+  Enabled: true
+Rails/WhereMissing:
+  Enabled: true
+Rails/WhereNot:
+  Enabled: true
+Rails/WhereNotWithMultipleConditions:
+  Enabled: true
+Rails/WhereRange:
+  Enabled: true
+Security/CompoundHash:
+  Enabled: true
+Security/IoMethods:
+  Enabled: true
+Style/AmbiguousEndlessMethodDefinition:
+  Enabled: true
+Style/ArgumentsForwarding:
+  Enabled: true
+Style/ArrayIntersect:
+  Enabled: true
+Style/ArrayIntersectWithSingleElement:
+  Enabled: true
+Style/AsciiComments:
+  Enabled: false
+Style/BitwisePredicate:
+  Enabled: true
+Style/ClassAndModuleChildren:
+  EnforcedStyle: compact
+  Exclude:
+  - config/application.rb
+  - config/boot.rb
+  - lib/**/*.rb
+Style/CollectionCompact:
+  Enabled: true
+Style/CollectionQuerying:
+  Enabled: true
+Style/CombinableDefined:
+  Enabled: true
+Style/CombinableLoops:
+  Enabled: false
+Style/ComparableBetween:
+  Enabled: true
+Style/ComparableClamp:
+  Enabled: false
+Style/ConcatArrayLiterals:
+  Enabled: true
+Style/DataInheritance:
+  Enabled: true
+Style/DigChain:
+  Enabled: true
+Style/DirEmpty:
+  Enabled: true
+Style/DirectiveScope:
+  Enabled: true
+Style/DocumentDynamicEvalDefinition:
+  Enabled: true
+Style/Documentation:
+  Enabled: false
+Style/EmptyClassDefinition:
+  Enabled: true
+Style/EmptyHeredoc:
+  Enabled: true
+Style/EmptyStringInsideInterpolation:
+  Enabled: true
+Style/EndlessMethod:
+  Enabled: true
+Style/EnvHome:
+  Enabled: true
+Style/ExactRegexpMatch:
+  Enabled: true
+Style/FetchEnvVar:
+  Enabled: true
+Style/FileEmpty:
+  Enabled: true
+Style/FileNull:
+  Enabled: true
+Style/FileOpen:
+  Enabled: true
+Style/FileRead:
+  Enabled: true
+Style/FileTouch:
+  Enabled: true
+Style/FileWrite:
+  Enabled: true
+Style/FrozenStringLiteralComment:
+  Enabled: true
+Style/GuardClause:
+  Exclude:
+  - db/migrate/*
+Style/HashConversion:
+  Enabled: true
+Style/HashExcept:
+  Enabled: true
+Style/HashFetchChain:
+  Enabled: true
+Style/HashSlice:
+  Enabled: true
+Style/IfWithBooleanLiteralBranches:
+  Enabled: true
+Style/InPatternThen:
+  Enabled: true
+Style/ItAssignment:
+  Enabled: true
+Style/ItBlockParameter:
+  Enabled: true
+Style/KeywordArgumentsMerging:
+  Enabled: true
+Style/Lambda:
+  EnforcedStyle: literal
+Style/MagicCommentFormat:
+  Enabled: true
+Style/MapCompactWithConditionalBlock:
+  Enabled: true
+Style/MapIntoArray:
+  Enabled: true
+Style/MapJoin:
+  Enabled: true
+Style/MapToHash:
+  Enabled: true
+Style/MapToSet:
+  Enabled: true
+Style/MinMaxComparison:
+  Enabled: true
+Style/MixinUsage:
+  Exclude:
+  - bin/**/*
+Style/ModuleMemberExistenceCheck:
+  Enabled: true
+Style/MultilineInPatternThen:
+  Enabled: true
+Style/NegatedIfElseCondition:
+  Enabled: true
+Style/NegativeArrayIndex:
+  Enabled: true
+Style/NestedFileDirname:
+  Enabled: true
+Style/NilLambda:
+  Enabled: true
+Style/NumberedParameters:
+  Enabled: true
+Style/NumberedParametersLimit:
+  Enabled: true
+Style/NumericPredicate:
+  Enabled: false
+Style/ObjectThen:
+  Enabled: true
+Style/OneClassPerFile:
+  Enabled: true
+Style/OpenStructUse:
+  Enabled: true
+Style/OperatorMethodCall:
+  Enabled: true
+Style/PartitionInsteadOfDoubleSelect:
+  Enabled: true
+Style/PredicateWithKind:
+  Enabled: true
+Style/QuotedSymbols:
+  Enabled: true
+Style/ReduceToHash:
+  Enabled: true
+Style/RedundantArgument:
+  Enabled: true
+Style/RedundantArrayConstructor:
+  Enabled: true
+Style/RedundantArrayFlatten:
+  Enabled: true
+Style/RedundantConstantBase:
+  Enabled: true
+Style/RedundantCurrentDirectoryInPath:
+  Enabled: true
+Style/RedundantDoubleSplatHashBraces:
+  Enabled: true
+Style/RedundantEach:
+  Enabled: true
+Style/RedundantFilterChain:
+  Enabled: true
+Style/RedundantFormat:
+  Enabled: true
+Style/RedundantHeredocDelimiterQuotes:
+  Enabled: true
+Style/RedundantInitialize:
+  Enabled: true
+Style/RedundantInterpolationUnfreeze:
+  Enabled: true
+Style/RedundantLineContinuation:
+  Enabled: true
+Style/RedundantMinMaxBy:
+  Enabled: true
+Style/RedundantRegexpArgument:
+  Enabled: true
+Style/RedundantRegexpConstructor:
+  Enabled: true
+Style/RedundantSelfAssignmentBranch:
+  Enabled: true
+Style/RedundantStringEscape:
+  Enabled: true
+Style/RedundantStructKeywordInit:
+  Enabled: true
+Style/ReturnNilInPredicateMethodDefinition:
+  Enabled: true
+Style/ReverseFind:
+  Enabled: true
+Style/SafeNavigation:
+  Enabled: false
+Style/SafeNavigationChainLength:
+  Enabled: true
+Style/SelectByKind:
+  Enabled: true
+Style/SelectByRange:
+  Enabled: true
+Style/SelectByRegexp:
+  Enabled: true
+Style/SendWithLiteralMethodName:
+  Enabled: true
+Style/SingleLineDoEndBlock:
+  Enabled: true
+Style/StringChars:
+  Enabled: true
+Style/SuperArguments:
+  Enabled: true
+Style/SuperWithArgsParentheses:
+  Enabled: true
+Style/SwapValues:
+  Enabled: true
+Style/TallyMethod:
+  Enabled: true
+Style/TimeNow:
+  Enabled: true
+Style/TrailingCommaInArguments:
+  EnforcedStyleForMultiline: comma
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: comma
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: comma
+Style/YAMLFileRead:
+  Enabled: true
+plugins:
+- rubocop-performance
+- rubocop-rails
+- rubocop-rspec
+- rubocop-factory_bot
+- rubocop-rspec_rails

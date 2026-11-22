@@ -1,0 +1,17 @@
+- content_for(:title, t('.title'))
+.row.justify-content-center
+  .col-md-8.col-lg-6
+    .card
+      .card-body.p-4
+        %h1.h2.mb-4= t('.title')
+        = form_with url: session_path do |form|
+          .mb-3
+            = form.label :email_address, t('.email_address'), class: 'form-label'
+            = form.email_field :email_address, required: true, autofocus: true, autocomplete: 'username',
+              value: params[:email_address], class: 'form-control form-control-lg'
+          .mb-4
+            = form.label :password, t('.password'), class: 'form-label'
+            = form.password_field :password, required: true, autocomplete: 'current-password',
+              maxlength: 72, class: 'form-control form-control-lg'
+          = form.submit t('.submit'), class: 'btn btn-primary btn-lg w-100'
+        %p.mt-4.mb-0.text-body-secondary= t('.forgot_hint')

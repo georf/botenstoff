@@ -1,0 +1,24 @@
+default: &default
+  adapter: postgresql
+  encoding: utf8
+  host: <%= ENV['POSTGRES_HOST'].presence || 'localhost' %>
+  port: <%= ENV['POSTGRES_PORT'].presence || 5432 %>
+  database: botenstoff
+  username: botenstoff
+  password: botenstoff
+  pool: 10
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+  database: botenstoff-test<%= ENV['TEST_ENV_NUMBER'] %>
+
+production:
+  <<: *default
+  host: <%= ENV['RAILS_DB_HOST'].presence || 'localhost' %>
+  port: <%= ENV['RAILS_DB_PORT'].presence || 5432 %>
+  database: <%= ENV['RAILS_DB_DATABASE'] %>
+  username: <%= ENV['RAILS_DB_USERNAME'] %>
+  password: <%= ENV['RAILS_DB_PASSWORD'] %>

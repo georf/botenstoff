@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+Rails.application.routes.draw do
+  resource :session, only: %i[new create destroy]
+  resource :account, only: %i[edit update]
+  resources :users, except: %i[show destroy]
+
+  resources :issues, except: :destroy do
+    resources :articles, only: %i[new create]
+  end
+  resources :articles, only: %i[show edit update] do
+    resources :article_files, only: :create, path: 'texte'
+    resources :images, only: :create, path: 'bilder'
+  end
+  resources :article_files, only: :show, path: 'texte'
+  resources :images, only: %i[show update], path: 'bilder' do
+    resources :image_versions, only: :create, path: 'versionen'
+  end
+  resources :image_versions, only: :show, path: 'bildversionen'
+
+  mount MissionControl::Jobs::Engine, at: '/admin-jobs'
+
+  get 'not_found', to: 'errors#not_found'
+  get '404', to: 'errors#not_found'
+  get 'unprocessable_entity', to: 'errors#unacceptable'
+  get '422', to: 'errors#unacceptable'
+  get 'internal_server_error', to: 'errors#internal_server_error'
+  get '500', to: 'errors#internal_server_error'
+
+  get 'up' => 'rails/health#show', as: :rails_health_check
+
+  root 'issues#index'
+end

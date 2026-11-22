@@ -1,0 +1,45 @@
+- content_for(:title, @article.title)
+= render 'shared/back', path: issue_path(@article.issue), label: @article.issue.title
+.d-flex.flex-wrap.justify-content-between.align-items-center.gap-3
+  %h1.mb-0= @article.title
+  - if can?(:update, @article)
+    = link_to t('.edit'), edit_article_path(@article), class: 'btn btn-outline-primary'
+%p.text-body-secondary= t('.meta', issue: @article.issue.title, user: @article.created_by.name)
+
+%section#texte.mt-5
+  %h2= t('.files')
+  - if @article_files.empty?
+    %p= t('.no_files')
+  - else
+    - latest = @article_files.first
+    .card.border-success
+      .card-header.bg-success.text-white.fs-5= t('.latest_file')
+      .card-body
+        = render 'article_files/article_file', article_file: latest, number: @article_files.size
+        = link_to t('.download'), article_file_path(latest), class: 'btn btn-success btn-lg mt-2'
+    - if @article_files.size > 1
+      %h3.h4.mt-4= t('.older_files')
+      %ul.list-unstyled.version-list
+        - @article_files.drop(1).each_with_index do |article_file, index|
+          %li.d-flex.flex-wrap.justify-content-between.align-items-center.gap-2
+            = render 'article_files/article_file', article_file:, number: @article_files.size - index - 1
+            = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
+  - if can?(:create, ArticleFile)
+    .card.mt-4
+      .card-body
+        %h3.h4= t('.new_file')
+        = render 'article_files/form', article: @article, article_file: @article_file
+
+%section#bilder.mt-5
+  %h2= t('.images')
+  - if @images.empty?
+    %p= t('.no_images')
+  - else
+    .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-4
+      - @images.each do |image|
+        .col= render 'images/card', image:
+  - if can?(:create, Image)
+    .card.mt-4
+      .card-body
+        %h3.h4= t('.new_image')
+        = render 'images/form', article: @article, image: @image

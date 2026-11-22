@@ -1,0 +1,9 @@
+= simple_form_for [article, image], html: { multipart: true } do |f|
+  = render 'shared/errors', record: image
+  = f.input :file, as: :file, required: true, label: ImageVersion.human_attribute_name(:file),
+    hint: t('images.form.file_hint', min: ImageVersion::MIN_LONGEST_SIDE),
+    input_html: { accept: 'image/*', class: 'form-control-lg' }
+  = f.input :photographer, required: true, hint: t('images.form.photographer_hint')
+  = f.input :caption, as: :text, input_html: { rows: 3 }
+  = f.button :submit, t('images.form.submit'), class: 'btn-primary btn-lg',
+    data: { turbo_submits_with: t('shared.uploading') }

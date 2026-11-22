@@ -1,0 +1,220 @@
+de:
+  activerecord:
+    models:
+      article: Artikel
+      article_file: Textfassung
+      image: Bild
+      image_version: Bildversion
+      issue: Ausgabe
+      user: Benutzer
+    attributes:
+      article:
+        issue: Ausgabe
+        title: Überschrift
+      article_file:
+        file: Datei
+        note: Notiz
+      image:
+        caption: Bildunterschrift
+        file: Bilddatei
+        photographer: Fotograf
+      image_version:
+        file: Bilddatei
+        note: Notiz
+      issue:
+        published_on: Erscheinungsdatum
+        title: Name der Ausgabe
+      user:
+        active: Aktiv
+        admin: Administrator
+        email_address: E-Mail-Adresse
+        name: Name
+        password: Passwort
+        password_challenge: Bisheriges Passwort
+        password_confirmation: Passwort wiederholen
+    errors:
+      messages:
+        content_type_invalid: hat einen nicht erlaubten Dateityp
+        file_too_large: ist zu groß (höchstens %{max_size})
+        not_an_image: ist keine lesbare Bilddatei
+        restrict_dependent_destroy:
+          has_many: kann nicht gelöscht werden, da noch %{record} vorhanden sind
+  application:
+    access_denied: Dafür fehlt Ihnen die Berechtigung.
+  shared:
+    uploading: Wird hochgeladen …
+    errors:
+      heading: 'Bitte prüfen Sie Ihre Eingaben:'
+  layouts:
+    application:
+      account: Mein Konto
+      issues: Ausgaben
+      logout: Abmelden
+      users: Benutzer
+  sessions:
+    rate_limited: Zu viele Versuche. Bitte warten Sie ein paar Minuten.
+    new:
+      title: Anmelden
+      email_address: E-Mail-Adresse
+      password: Passwort
+      submit: Anmelden
+      forgot_hint: Passwort vergessen? Bitte wenden Sie sich an die Administration der Redaktion.
+    create:
+      failed: E-Mail-Adresse oder Passwort ist falsch.
+    destroy:
+      done: Sie wurden abgemeldet.
+  accounts:
+    edit:
+      title: Mein Konto
+      hello: 'Angemeldet als %{name} (%{email})'
+      change_password: Passwort ändern
+      new_password: Neues Passwort
+      submit: Passwort ändern
+    update:
+      done: Ihr Passwort wurde geändert.
+  issues:
+    index:
+      title: Ausgaben
+      new: Neue Ausgabe
+      empty: Es gibt noch keine Ausgaben.
+      published_on: 'erscheint am %{date}'
+      articles:
+        zero: keine Artikel
+        one: 1 Artikel
+        other: '%{count} Artikel'
+    form:
+      title_hint: z. B. „Dorfbote 03/2027“
+    new:
+      title: Neue Ausgabe
+    edit:
+      title: Ausgabe bearbeiten
+    show:
+      title: 'Ausgabe %{title}'
+      edit: Ausgabe bearbeiten
+      new_article: Neuer Artikel
+      empty: In dieser Ausgabe gibt es noch keine Artikel.
+      files:
+        zero: keine Textfassung
+        one: 1 Textfassung
+        other: '%{count} Textfassungen'
+      images:
+        zero: keine Bilder
+        one: 1 Bild
+        other: '%{count} Bilder'
+      images_with_problems:
+        one: 1 Bild braucht Nacharbeit
+        other: '%{count} Bilder brauchen Nacharbeit'
+    create:
+      done: Die Ausgabe wurde angelegt.
+    update:
+      done: Die Ausgabe wurde gespeichert.
+  articles:
+    form:
+      issue_hint: Hier können Sie den Artikel in eine andere Ausgabe verschieben.
+    new:
+      title: Neuer Artikel
+      hint: 'Der Artikel wird in der Ausgabe %{issue} angelegt.'
+    edit:
+      title: Artikel bearbeiten
+    show:
+      edit: Überschrift ändern / verschieben
+      meta: 'Ausgabe %{issue} · angelegt von %{user}'
+      files: Texte
+      no_files: Es wurde noch kein Text hochgeladen.
+      latest_file: Aktuelle Fassung – bitte diese lesen
+      older_files: Ältere Fassungen
+      download: Herunterladen
+      new_file: Neue Textfassung hochladen
+      images: Bilder
+      no_images: Es wurden noch keine Bilder hochgeladen.
+      new_image: Neues Bild hochladen
+    create:
+      done: Der Artikel wurde angelegt.
+    update:
+      done: Der Artikel wurde gespeichert.
+  article_files:
+    article_file:
+      version: 'Fassung %{number}'
+      meta: 'von %{user} am %{time} Uhr'
+    form:
+      file_hint: Word (.doc, .docx), OpenDocument (.odt) oder PDF, höchstens 20 MB.
+      note_hint: z. B. „nach der Rechtschreibprüfung“
+      submit: Text hochladen
+    create:
+      done: Die neue Textfassung wurde gespeichert.
+  images:
+    problems:
+      photographer_missing: Fotograf fehlt
+      too_small: 'Bild ist zu klein (längste Seite unter %{min} Pixel)'
+    card:
+      open: Bild ansehen
+      meta:
+        one: '1 Version · %{width} × %{height} px'
+        other: '%{count} Versionen · %{width} × %{height} px'
+    form:
+      file_hint: 'Bitte das Original in voller Größe hochladen (längste Seite mindestens %{min} Pixel).'
+      photographer_hint: Ohne Fotograf wird das Bild gespeichert, aber als unvollständig markiert.
+      submit: Bild hochladen
+    show:
+      title: Bild
+      details: Angaben zum Bild
+      save: Angaben speichern
+      download: Original herunterladen
+      versions: Versionen
+      current: aktuell
+      too_small: zu klein
+      new_version: Neue Version dieses Bildes hochladen
+      new_version_hint: z. B. besserer Ausschnitt oder höhere Auflösung. Fotograf und Bildunterschrift bleiben erhalten.
+      upload: Version hochladen
+    create:
+      done: Das Bild wurde gespeichert.
+    update:
+      done: Die Angaben zum Bild wurden gespeichert.
+  image_versions:
+    create:
+      done: Die neue Version wurde gespeichert.
+  users:
+    index:
+      title: Benutzer
+      new: Neuer Benutzer
+      role: Rolle
+      admin: Administrator
+      editor: Redakteur
+      inactive: deaktiviert
+      edit: Bearbeiten
+    form:
+      password_hint: 'Mindestens %{min} Zeichen.'
+      password_keep_hint: Leer lassen, um das Passwort nicht zu ändern.
+      admin_hint: Administratoren verwalten Benutzer.
+      active_hint: Deaktivierte Benutzer können sich nicht mehr anmelden.
+    new:
+      title: Neuer Benutzer
+    edit:
+      title: Benutzer bearbeiten
+    create:
+      done: Der Benutzer wurde angelegt.
+    update:
+      done: Der Benutzer wurde gespeichert.
+  errors:
+    back: Zur Startseite
+    not_found:
+      title: Seite nicht gefunden
+      text: Diese Seite gibt es nicht (mehr).
+    unacceptable:
+      title: Anfrage nicht möglich
+      text: Die Anfrage konnte nicht verarbeitet werden.
+    internal_server_error:
+      title: Ein Fehler ist aufgetreten
+      text: Leider ist ein technischer Fehler aufgetreten. Wir kümmern uns darum.
+  helpers:
+    submit:
+      create: Speichern
+      update: Speichern
+  simple_form:
+    'yes': Ja
+    'no': Nein
+    required:
+      text: Pflichtfeld
+      mark: '*'
+    error_notification:
+      default_message: 'Bitte prüfen Sie Ihre Eingaben:'

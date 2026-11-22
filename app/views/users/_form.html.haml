@@ -1,0 +1,11 @@
+= simple_form_for user do |f|
+  = render 'shared/errors', record: user
+  = f.input :name, input_html: { autofocus: true }
+  = f.input :email_address, as: :email
+  = f.input :password, required: user.new_record?, input_html: { autocomplete: 'new-password' },
+    hint: user.new_record? ? t('users.form.password_hint', min: User::MIN_PASSWORD_LENGTH) : t('users.form.password_keep_hint')
+  = f.input :password_confirmation, required: user.new_record?, input_html: { autocomplete: 'new-password' }
+  - unless user == current_user
+    = f.input :admin, hint: t('users.form.admin_hint')
+    = f.input :active, hint: t('users.form.active_hint')
+  = f.button :submit, class: 'btn-primary btn-lg'

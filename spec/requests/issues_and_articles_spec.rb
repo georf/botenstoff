@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+RSpec.describe 'Issues and articles' do
+  let(:user) { create(:user) }
+
+  before { sign_in(user) }
+
+  it 'creates an issue and an article' do
+    get root_path
+    expect(response).to have_http_status(:ok)
+
+    post issues_path, params: { issue: { title: 'Dorfbote 01/2027', published_on: '2027-01-15' } }
+    issue = Issue.last
+    expect(response).to redirect_to(issue_path(issue))
+
+    get new_issue_article_path(issue)
+    expect(response).to have_http_status(:ok)
+
+    post issue_articles_path(issue), params: { article: { title: 'Laternenumzug' } }
+    article = Article.last
+    expect(article).to have_attributes(issue:, created_by: user, title: 'Laternenumzug')
+    expect(response).to redirect_to(article_path(article))
+
+    get issue_path(issue)
+    expect(response.body).to include('Laternenumzug')
+  end
+
+  it 'shows errors for invalid issues' do
+    post issues_path, params: { issue: { title: '' } }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include('Name der Ausgabe muss ausgefüllt werden')
+  end
+
+  it 'moves an article to another issue' do
+    article = create(:article)
+    other = create(:issue)
+    get edit_article_path(article)
+    expect(response).to have_http_status(:ok)
+
+    patch article_path(article), params: { article: { issue_id: other.id } }
+    expect(article.reload.issue).to eq(other)
+  end
+
+  it 'shows an article with files and images' do
+    article = create(:article)
+    create(:article_file, article:, note: 'Erste Fassung')
+    create(:article_file, article:, note: 'nach der Rechtschreibprüfung')
+    create(:image, article:, photographer: nil, file_name: 'klein.jpg')
+
+    get article_path(article)
+    expect(response).to have_http_status(:ok)
+    body = response.body
+    expect(body).to include('Aktuelle Fassung', 'Fassung 2', 'nach der Rechtschreibprüfung', 'Ältere Fassungen')
+    expect(body).to include('Fotograf fehlt', 'Bild ist zu klein')
+
+    get issue_path(article.issue)
+    expect(response.body).to include('1 Bild braucht Nacharbeit')
+  end
+end

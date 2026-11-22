@@ -1,0 +1,4 @@
+- content_for(:title, t('.title'))
+= render 'shared/back', path: issues_path, label: t('issues.index.title')
+%h1= t('.title')
+= render 'form', issue: @issue

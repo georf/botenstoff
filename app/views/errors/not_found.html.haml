@@ -1,0 +1,4 @@
+- content_for(:title, t('.title'))
+%h1= t('.title')
+%p.lead= t('.text')
+%p= link_to t('errors.back'), root_path, class: 'btn btn-primary btn-lg'

@@ -1,0 +1,66 @@
+# Botenstoff
+
+Redaktionssystem für den „Dorfboten“, das Informationsblatt der Gemeinde Admannshagen-Bargeshagen.
+
+Das ehrenamtliche Redaktionsteam lädt hier die Textfassungen und Bilder der Artikel hoch, statt sie per E-Mail
+hin- und herzuschicken. So ist immer klar, welche Fassung die aktuelle ist, und zu jedem Bild sind Fotograf und
+Bildunterschrift hinterlegt.
+
+## Funktionen
+
+- **Ausgaben** (z. B. „Dorfbote 03/2027“) mit Artikeln; Artikel lassen sich in eine andere Ausgabe verschieben.
+- **Textfassungen** je Artikel: Word (.doc, .docx), OpenDocument (.odt) oder PDF, höchstens 20 MB, jeweils mit
+  Notiz („Version 1“, „nach der Rechtschreibprüfung“). Die neueste Fassung wird hervorgehoben.
+- **Bilder** je Artikel im Original, mit Fotograf und Bildunterschrift, auch in mehreren Versionen.
+  Fehlt der Fotograf oder ist die längste Seite kürzer als 1000 Pixel, wird das Bild gespeichert, aber markiert.
+- **Benutzerverwaltung** durch Administratoren, kein Registrieren. Jeder kann sein eigenes Passwort ändern.
+- Dateien werden nur an angemeldete Benutzer ausgeliefert.
+
+## Technik
+
+Ruby 4.0 (über [mise](https://mise.jdx.dev)), Rails 8.1, PostgreSQL, Active Storage (ImageMagick über
+mini_magick), solid_queue, Propshaft, Importmap, Turbo/Stimulus, Bootstrap 5 (Dart Sass), HAML, simple_form,
+cancancan.
+
+## Entwicklung
+
+Voraussetzungen: mise, PostgreSQL, ImageMagick.
+
+```sh
+# Datenbank-Benutzer (einmalig)
+sudo -u postgres createuser --createdb botenstoff
+sudo -u postgres psql -c "ALTER USER botenstoff PASSWORD 'botenstoff'"
+
+mise install
+bundle install
+bin/rails db:prepare
+ADMIN_NAME='Admin' ADMIN_EMAIL='admin@example.com' ADMIN_PASSWORD='geheim123' bin/rails db:seed
+bin/dev # http://localhost:3006
+```
+
+Tests und Prüfungen:
+
+```sh
+bundle exec rspec
+bundle exec rubocop
+bin/brakeman
+bin/bundler-audit check --update
+bundle exec ruby-audit check
+```
+
+Abweichender Datenbank-Host oder -Port: `POSTGRES_HOST`, `POSTGRES_PORT`.
+
+## Betrieb
+
+Deployment mit Capistrano (`bundle exec cap production deploy`, Gem capistrano3_featureset). Puma und solid_queue
+laufen als systemd-Dienste. Benötigte Umgebungsvariablen in Produktion:
+
+- `SECRET_KEY_BASE`
+- `RAILS_DB_DATABASE`, `RAILS_DB_USERNAME`, `RAILS_DB_PASSWORD` (optional `RAILS_DB_HOST`, `RAILS_DB_PORT`)
+- optional `DEBUG_EMAIL_ADDRESS` (Empfänger der Log-Auswertung von `DebugJob`)
+
+Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` verlinkt) und müssen gesichert werden.
+
+## Lizenz
+
+Bootstrap (vendor/assets/stylesheets/bootstrap5) steht unter der MIT-Lizenz.
