@@ -78,6 +78,8 @@ Hochgeladene Dateien liegen in `storage/` (bei Capistrano als `shared/storage` v
 
 ## Lizenz
 
+Botenstoff steht unter der GNU General Public License Version 3 (siehe [LICENSE](LICENSE)).
+
 Wappen und Farben gehören der Gemeinde Admannshagen-Bargeshagen (`app/assets/images/wappen.svg`,
 `public/icon.*`) und sind von der Lizenz des Codes ausgenommen.
 
