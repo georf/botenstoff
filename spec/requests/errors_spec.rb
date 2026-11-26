@@ -8,5 +8,11 @@ RSpec.describe 'Errors' do
       get "/#{path}?generation=1"
       expect(response).to have_http_status(:ok)
     end
+
+    it "renders #{path} as text" do
+      get "/#{path}.txt"
+      expect(response.media_type).to eq('text/plain')
+      expect(response.body).not_to include('<html')
+    end
   end
 end
