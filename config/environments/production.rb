@@ -40,6 +40,9 @@ Rails.application.configure do
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
   config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
 
+  # Use default logging formatter so that PID, timestamp and severity are not suppressed (rails_log_parser needs them).
+  config.log_formatter = Logger::Formatter.new
+
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = '/up'
 
