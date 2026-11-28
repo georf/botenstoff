@@ -5,6 +5,11 @@
 class DraftArticle
   Figure = Data.define(:path, :photographer, :size)
   Block = Data.define(:html, :author)
+  # Satzspiegel des Entwurfs (A4, 14 mm Ränder) und Spaltenabstand in mm
+  TEXT_WIDTH_MM = 182
+  COLUMN_GAP_MM = 5
+  # Fotospalte auf Seite 1 schmaler als die Textspalten: in allen Ausgaben 2024–2026 ca. 42 mm zu 67 mm
+  PHOTO_COLUMN_RATIO = 0.62
 
   attr_reader :article
 
@@ -26,6 +31,12 @@ class DraftArticle
 
   # Spalten für den Fließtext; bei „Fotos rechts“ ist die letzte Spalte für die Fotos (mindestens 1 Textspalte)
   def text_columns = photos_right? ? [columns - 1, 1].max : columns
+
+  # Breiten in mm bei „Fotos rechts“: [Textspalte, Fotospalte]
+  def photos_right_widths
+    text = (TEXT_WIDTH_MM - (text_columns * COLUMN_GAP_MM)) / (text_columns + PHOTO_COLUMN_RATIO)
+    [text, text * PHOTO_COLUMN_RATIO]
+  end
 
   # Fließtext ohne Fotos (für „Fotos rechts“)
   def blocks = text_blocks

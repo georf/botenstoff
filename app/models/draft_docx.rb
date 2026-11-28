@@ -16,6 +16,7 @@ class DraftDocx
   TEXT_WIDTH = PAGE_WIDTH - (2 * MARGIN)
   COLUMN_GAP = 283 # 5 mm
   EMU_PER_TWIP = 635
+  TWIPS_PER_MM = 1440 / 25.4
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
   MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95 }.freeze
@@ -25,7 +26,10 @@ class DraftDocx
                'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' \
                'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
 
-  Section = Data.define(:paragraphs, :columns, :new_page)
+  # widths: Spaltenbreiten in Twips, wenn die Spalten nicht gleich breit sind (Seite 1, „Fotos rechts“)
+  Section = Data.define(:paragraphs, :columns, :new_page, :widths) do
+    def initialize(paragraphs:, columns:, new_page:, widths: nil) = super
+  end
   Media = Data.define(:rel_id, :name, :path)
 
   attr_reader :issue, :renderer
@@ -108,10 +112,11 @@ class DraftDocx
   def article_sections(draft_article, new_page)
     box = %w[box list].include?(draft_article.layout_style)
     border = draft_article.layout_style == 'box'
-    columns = photos_right?(draft_article) ? draft_article.text_columns + 1 : draft_article.columns
+    widths = photos_right_widths(draft_article) if photos_right?(draft_article)
+    columns = widths&.size || draft_article.columns
     [
       Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1, new_page:),
-      Section.new(paragraphs: body_paragraphs(draft_article, box:, border:), columns:, new_page: false),
+      Section.new(paragraphs: body_paragraphs(draft_article, box:, border:), columns:, new_page: false, widths:),
     ]
   end
 
@@ -126,13 +131,20 @@ class DraftDocx
 
   def photos_right?(draft_article) = draft_article.photos_right? && draft_article.text?
 
+  # Textspalten gleich breit, die Fotospalte bekommt den Rest (schmaler, siehe DraftArticle::PHOTO_COLUMN_RATIO)
+  def photos_right_widths(draft_article)
+    text = (draft_article.photos_right_widths.first * TWIPS_PER_MM).round
+    count = draft_article.text_columns
+    ([text] * count) + [TEXT_WIDTH - (count * (text + COLUMN_GAP))]
+  end
+
   def body_paragraphs(draft_article, box:, border:)
     return missing_paragraphs(draft_article) unless draft_article.text?
     return photos_right_paragraphs(draft_article) if photos_right?(draft_article)
 
     draft_article.items.flat_map do |item|
       if item.is_a?(DraftArticle::Figure)
-        figure_paragraphs(item, draft_article.columns, border:)
+        figure_paragraphs(item, column_width(draft_article.columns), border:)
       else
         block_paragraphs(item, box:, border:)
       end
@@ -141,10 +153,10 @@ class DraftDocx
 
   # Leitartikel Seite 1: Text in den ersten Spalten, nach einem Spaltenumbruch die Fotos in der letzten
   def photos_right_paragraphs(draft_article)
-    columns = draft_article.text_columns + 1
+    width = photos_right_widths(draft_article).last
     text = draft_article.blocks.flat_map { |block| block_paragraphs(block, box: false, border: false) }
     photos = draft_article.figures.each_with_index.flat_map do |figure, index|
-      figure_paragraphs(figure, columns, border: false, column_break: index.zero?)
+      figure_paragraphs(figure, width, border: false, column_break: index.zero?)
     end
     text + photos
   end
@@ -173,9 +185,10 @@ class DraftDocx
     end
   end
 
-  def figure_paragraphs(figure, columns, border:, column_break: false)
+  # max_width: Breite der Spalte in Twips
+  def figure_paragraphs(figure, max_width, border:, column_break: false)
     path = figure.path.delete_prefix('file://')
-    width, height = image_size(path, columns, figure.size)
+    width, height = image_size(path, max_width, figure.size)
     photographer = figure.photographer.presence || I18n.t('draft.photographer_missing')
     drawing = drawing_xml(media_for(path), width, height)
     drawing = "<w:r><w:br w:type=\"column\"/></w:r>#{drawing}" if column_break
@@ -187,9 +200,9 @@ class DraftDocx
   end
 
   # Breite und Höhe in EMU: höchstens Spaltenbreite und die maximale Höhe der Größe, Seitenverhältnis bleibt
-  def image_size(path, columns, size)
+  def image_size(path, max_width_twips, size)
     image = Vips::Image.new_from_file(path)
-    max_width = column_width(columns) * EMU_PER_TWIP
+    max_width = max_width_twips * EMU_PER_TWIP
     max_height = MAX_HEIGHTS.fetch(size.to_s, MAX_HEIGHTS['medium']) * EMU_PER_MM
     scale = [max_width.to_f / image.width, max_height.to_f / image.height].min
     [(image.width * scale).round, (image.height * scale).round]
@@ -272,7 +285,14 @@ class DraftDocx
       "<w:pgSz w:w=\"#{PAGE_WIDTH}\" w:h=\"#{PAGE_HEIGHT}\"/>" \
       "<w:pgMar w:top=\"#{MARGIN}\" w:right=\"#{MARGIN}\" w:bottom=\"#{MARGIN}\" w:left=\"#{MARGIN}\" " \
       'w:header="397" w:footer="397" w:gutter="0"/>' \
-      "<w:cols w:num=\"#{section.columns}\" w:space=\"#{COLUMN_GAP}\"/>#{title_page}</w:sectPr>"
+      "#{columns_xml(section)}#{title_page}</w:sectPr>"
+  end
+
+  def columns_xml(section)
+    return %(<w:cols w:num="#{section.columns}" w:space="#{COLUMN_GAP}"/>) unless section.widths
+
+    columns = section.widths.map { |width| %(<w:col w:w="#{width}" w:space="#{COLUMN_GAP}"/>) }
+    %(<w:cols w:num="#{section.widths.size}" w:space="#{COLUMN_GAP}" w:equalWidth="0">#{columns.join}</w:cols>)
   end
 
   # Kopfzeile ab Seite 2 (Seite 1 hat den Titel): „Unser Dorfbote“ links, Monat und Seitenzahl rechts

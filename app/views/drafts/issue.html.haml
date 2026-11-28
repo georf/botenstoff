@@ -67,15 +67,15 @@
           %h2= draft_article.heading
           -# Leitartikel Seite 1: Text in den linken Spalten, Fotos untereinander in der rechten
           - if draft_article.photos_right? && draft_article.text?
-            -# Breite der Fotospalte wie eine Textspalte (182 mm Satzspiegel, 5 mm Abstand)
-            - photo_width = (182 - (5 * draft_article.text_columns)) / (draft_article.text_columns + 1.0)
+            -# Fotospalte schmaler als die Textspalten (DraftArticle::PHOTO_COLUMN_RATIO)
+            - photo_width = draft_article.photos_right_widths.last
             .photos-right
               .photo-column{ style: "width: #{photo_width.round(2)}mm" }
                 - draft_article.figures.each do |figure|
                   %figure{ class: "size-#{figure.size}" }
                     %img{ src: figure.path, alt: '' }
                     %figcaption= t('draft.photo', photographer: figure.photographer.presence || t('draft.photographer_missing'))
-              .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + 5).round(2)}mm" }
+              .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + DraftArticle::COLUMN_GAP_MM).round(2)}mm" }
                 - draft_article.blocks.each do |block|
                   != block.author ? block.html.sub('<p>', '<p class="author">') : block.html
           - else
