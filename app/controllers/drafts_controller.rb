@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Entwurf-PDF einer Ausgabe: anzeigen, neu erzeugen, herunterladen
+# Entwurf-PDF einer Ausgabe: anzeigen, neu erzeugen, herunterladen; als Word-Datei aus dem aktuellen Stand
 class DraftsController < ApplicationController
   include FileDelivery
 
@@ -16,6 +16,10 @@ class DraftsController < ApplicationController
         raise ActiveRecord::RecordNotFound unless @issue.draft_pdf.attached?
 
         deliver_blob(@issue.draft_pdf.blob, disposition: params[:download] ? :attachment : :inline)
+      end
+      format.docx do
+        docx = DraftDocx.new(@issue)
+        send_data docx.to_s, filename: docx.filename, type: Mime[:docx], disposition: :attachment
       end
     end
   end

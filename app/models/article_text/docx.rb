@@ -54,6 +54,22 @@ class ArticleText::Docx
     end
   end
 
+  # XML eines Textstücks (auch für DraftDocx)
+  def run_xml(run, heading:)
+    return '<w:r><w:br/></w:r>' if run.break
+
+    properties = +''
+    font = heading ? HEADING_FONT : BODY_FONT
+    properties << %(<w:rFonts w:ascii="#{font}" w:hAnsi="#{font}" w:cs="#{font}"/>)
+    properties << '<w:b/>' if run.bold
+    properties << '<w:i/>' if run.italic
+    properties << %(<w:color w:val="#{run.color}"/>) if run.color
+    size = run.size || BODY_SIZE
+    properties << %(<w:sz w:val="#{size}"/><w:szCs w:val="#{size}"/>)
+    text = run.text.encode(xml: :text)
+    %(<w:r><w:rPr>#{properties}</w:rPr><w:t xml:space="preserve">#{text}</w:t></w:r>)
+  end
+
   private
 
   def text_paragraphs
@@ -132,21 +148,6 @@ class ArticleText::Docx
   def paragraph_xml(paragraph)
     runs = paragraph.runs.map { |run| run_xml(run, heading: paragraph.heading) }.join
     "<w:p><w:pPr><w:jc w:val=\"#{paragraph.align}\"/></w:pPr>#{runs}</w:p>"
-  end
-
-  def run_xml(run, heading:)
-    return '<w:r><w:br/></w:r>' if run.break
-
-    properties = +''
-    font = heading ? HEADING_FONT : BODY_FONT
-    properties << %(<w:rFonts w:ascii="#{font}" w:hAnsi="#{font}" w:cs="#{font}"/>)
-    properties << '<w:b/>' if run.bold
-    properties << '<w:i/>' if run.italic
-    properties << %(<w:color w:val="#{run.color}"/>) if run.color
-    size = run.size || BODY_SIZE
-    properties << %(<w:sz w:val="#{size}"/><w:szCs w:val="#{size}"/>)
-    text = run.text.encode(xml: :text)
-    %(<w:r><w:rPr>#{properties}</w:rPr><w:t xml:space="preserve">#{text}</w:t></w:r>)
   end
 
   def styles_xml

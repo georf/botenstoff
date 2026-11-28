@@ -279,6 +279,8 @@ de:
       generating: Wird gestartet …
       page_plan: Seitenplan bearbeiten
       download: Entwurf herunterladen (PDF)
+      download_docx: Entwurf als Word-Datei (docx)
+      docx_hint: 'Die Word-Datei wird beim Herunterladen aus dem aktuellen Stand erzeugt und lässt sich in Word weiter bearbeiten: Text, Spalten, Fotos verschieben oder vergrößern. Seitenumbrüche können in Word etwas anders fallen als im PDF.'
       pending: Der Entwurf wird gerade erzeugt. Das kann bei vielen Fotos eine Minute dauern.
       reload: Seite neu laden
       generated_at: 'Erzeugt am %{time}'

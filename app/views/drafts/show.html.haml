@@ -10,6 +10,8 @@
     = link_to t('.page_plan'), issue_page_plan_path(@issue), class: 'btn btn-outline-primary btn-lg'
   - if @issue.draft_pdf.attached?
     = link_to t('.download'), issue_draft_path(@issue, format: :pdf, download: 1), class: 'btn btn-outline-success btn-lg'
+  = link_to t('.download_docx'), issue_draft_path(@issue, format: :docx), class: 'btn btn-outline-success btn-lg',
+    data: { turbo: false }
 
 - if @issue.draft_pending?
   .alert.alert-info
@@ -27,6 +29,7 @@
     .alert.alert-success= t('.no_warnings')
 
 %p.text-body-secondary= t('.layout_hint')
+%p.text-body-secondary= t('.docx_hint')
 
 - if @issue.draft_pdf.attached?
   %iframe.draft-preview{ src: issue_draft_path(@issue, format: :pdf, v: @issue.draft_generated_at.to_i), title: t('.title', issue: @issue.title) }

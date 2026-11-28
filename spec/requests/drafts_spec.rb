@@ -28,6 +28,18 @@ RSpec.describe 'Drafts' do
     expect(response.headers['Content-Disposition']).to start_with('inline')
   end
 
+  it 'delivers the draft as Word file' do
+    create(:article_file, article: create(:article, issue:, page_from: 1), content_html: '<p>Hallo</p>')
+    get issue_draft_path(issue)
+    expect(response.body).to include('Entwurf als Word-Datei (docx)')
+
+    get issue_draft_path(issue, format: :docx)
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq('application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    expect(response.headers['Content-Disposition']).to include('attachment', 'Entwurf_')
+    expect(response.body).to start_with('PK')
+  end
+
   it 'stores errors of the renderer' do
     allow(DraftRenderer).to receive(:new).and_raise(DraftRenderer::Error, 'kaputt')
     GenerateDraftJob.perform_now(issue)
