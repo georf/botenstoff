@@ -20,8 +20,8 @@ Rails.application.routes.draw do
   resources :article_images, only: %i[update destroy], path: 'bildverwendungen' do
     patch :move, on: :member
   end
-  resources :article_files, only: :show, path: 'texte'
-  resources :images, only: %i[show update], path: 'bilder' do
+  resources :article_files, only: %i[show destroy], path: 'texte'
+  resources :images, only: %i[show update destroy], path: 'bilder' do
     resources :image_versions, only: :create, path: 'versionen'
   end
   resources :image_versions, only: :show, path: 'bildversionen'

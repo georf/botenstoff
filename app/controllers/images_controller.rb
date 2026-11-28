@@ -36,6 +36,12 @@ class ImagesController < ApplicationController
     end
   end
 
+  # löscht das Bild mit allen Versionen, auch aus Artikeln, die es übernommen haben
+  def destroy
+    @image.destroy!
+    redirect_to article_path(@image.article, anchor: 'bilder'), notice: t('.done')
+  end
+
   protected
 
   def image_params

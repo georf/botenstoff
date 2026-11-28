@@ -129,14 +129,15 @@ de:
   articles:
     form:
       issue_hint: Hier können Sie den Artikel in eine andere Ausgabe verschieben.
+      short_name_hint: 'Erscheint in den Dateinamen für die Druckerei, z. B. Seite03_Beitrag2_T1_%{suggestion}.docx. Nur Buchstaben, Ziffern und Bindestrich. Leer lassen für den Vorschlag „%{suggestion}“.'
     new:
       title: Neuer Artikel
       hint: 'Der Artikel wird in der Ausgabe %{issue} angelegt.'
     edit:
       title: Artikel bearbeiten
     show:
-      edit: Überschrift ändern / verschieben
-      meta: 'Ausgabe %{issue} · angelegt von %{user}'
+      edit: Überschrift, Kurzname, Ausgabe ändern
+      meta: 'Ausgabe %{issue} · angelegt von %{user} · Kurzname für Dateien: %{short_name}'
       planned: 'Seite %{page} · Beitrag %{number} ·'
       unplanned: 'Noch nicht im Seitenplan ·'
       page_plan: Seitenplan
@@ -189,6 +190,10 @@ de:
     create:
       done_upload: Die neue Textfassung wurde gespeichert.
       done_browser: Ihre Änderungen wurden als neue Fassung gespeichert.
+    destroy:
+      button: 'Fassung %{number} löschen'
+      confirm: 'Fassung %{number} wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Fortfahren?'
+      done: Die Textfassung wurde gelöscht.
   images:
     problems:
       photographer_missing: Fotograf fehlt
@@ -233,6 +238,12 @@ de:
       done: Das Bild wurde gespeichert.
     update:
       done: Die Angaben zum Bild wurden gespeichert.
+    destroy:
+      button: Bild löschen
+      confirm: Das Bild wird mit allen Versionen endgültig gelöscht. Das kann nicht rückgängig gemacht werden.
+      confirm_used: 'Es verschwindet auch aus %{articles}.'
+      continue: Fortfahren?
+      done: Das Bild wurde gelöscht.
   article_images:
     update:
       done: Position und Größe des Bildes wurden gespeichert. Sie wirken beim nächsten Entwurf.

@@ -41,6 +41,19 @@ RSpec.describe 'Issues and articles' do
     expect(article.reload.issue).to eq(other)
   end
 
+  it 'sets the short name for files' do
+    article = create(:article, title: 'Laternenumzug in Bargeshagen')
+    get edit_article_path(article)
+    expect(response.body).to include('Kurzname für Dateien', 'Leer lassen für den Vorschlag „Laternenumzug“')
+
+    patch article_path(article), params: { article: { short_name: 'Laterne' } }
+    expect(article.reload.file_short_name).to eq('Laterne')
+    patch article_path(article), params: { article: { short_name: 'mit Leerzeichen' } }
+    expect(response).to have_http_status(:unprocessable_content)
+    patch article_path(article), params: { article: { short_name: '' } }
+    expect(article.reload.file_short_name).to eq('Laternenumzug')
+  end
+
   it 'shows an article with files and images' do
     article = create(:article)
     create(:article_file, article:, note: 'Erste Fassung')

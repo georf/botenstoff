@@ -40,3 +40,5 @@
       - if article_image&.borrowed? && can?(:destroy, article_image)
         = button_to t('images.card.remove'), article_image_path(article_image), method: :delete,
           class: 'btn btn-outline-danger', form: { data: { turbo_confirm: t('images.card.remove_confirm') } }
+      - elsif article_image
+        = render 'images/destroy', image:

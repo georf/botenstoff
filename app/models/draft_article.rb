@@ -5,7 +5,6 @@
 class DraftArticle
   Figure = Data.define(:path, :photographer, :size)
   Block = Data.define(:html, :author)
-  MAX_AUTHOR_LENGTH = 80
 
   attr_reader :article
 
@@ -38,16 +37,10 @@ class DraftArticle
 
   def text_blocks
     nodes = ArticleText.body_blocks(html)
+    first_author = nodes.size - ArticleText.signature_size(nodes)
     nodes.each_with_index.map do |node, index|
-      Block.new(html: node.to_html, author: index == nodes.size - 1 && author?(node))
+      Block.new(html: node.to_html, author: index >= first_author)
     end
-  end
-
-  # letzter Absatz ist die Autorzeile, wenn er kurz und ganz kursiv ist
-  def author?(node)
-    text = node.text.squish
-    italic = node.css('em, i').map { |em| em.text.squish }.join(' ').squish
-    node.name == 'p' && text.present? && text.length <= MAX_AUTHOR_LENGTH && text == italic
   end
 
   # { Absatznummer (0 = vor dem ersten Absatz) => [Figure, …] }

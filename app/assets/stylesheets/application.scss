@@ -160,6 +160,13 @@ main {
     margin-bottom: 1rem;
   }
 
+  // grün hervorgehobener Text (wie die Überschriften im Heft)
+  mark {
+    background: none;
+    color: $wappen-gruen;
+    padding: 0;
+  }
+
   p:last-child, ul:last-child, ol:last-child {
     margin-bottom: 0;
   }
@@ -175,6 +182,12 @@ trix-toolbar {
   .trix-button {
     height: 2.75rem;
     min-width: 3rem;
+  }
+
+  .trix-button.trix-button--green {
+    color: $wappen-gruen;
+    font-weight: 700;
+    padding: 0 0.6rem;
   }
 }
 

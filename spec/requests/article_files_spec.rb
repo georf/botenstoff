@@ -82,4 +82,16 @@ RSpec.describe 'Article files' do
     get article_file_path(article_file)
     expect(response).to redirect_to(new_session_path)
   end
+
+  it 'deletes a text version' do
+    sign_in(user)
+    first = create(:article_file, article:, content_html: '<p>Erste Fassung</p>')
+    create(:article_file, article:, content_html: '<p>Zweite Fassung</p>')
+    get article_path(article)
+    expect(response.body).to include('Fassung 2 löschen', 'Fassung 1 löschen')
+
+    delete article_file_path(first)
+    expect(response).to redirect_to(article_path(article, anchor: 'texte'))
+    expect(article.article_files.reload.map(&:content_html)).to eq(['<p>Zweite Fassung</p>'])
+  end
 end

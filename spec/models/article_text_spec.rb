@@ -39,7 +39,7 @@ RSpec.describe ArticleText do
   end
 
   describe '.from_libreoffice_html' do
-    it 'keeps lists and drops fonts, colors and images' do
+    it 'keeps lists and green text, drops fonts, other colors and images' do
       html = <<~HTML
         <html><body>
         <p align="justify"><font color="#538135"><font size="4">Kein Titel, weil nicht zentriert und nicht fett</font></font></p>
@@ -50,10 +50,15 @@ RSpec.describe ArticleText do
         </body></html>
       HTML
       expect(described_class.from_libreoffice_html(html)).to eq(<<~HTML.strip)
-        <p>Kein Titel, weil nicht zentriert und nicht fett</p>
+        <p><mark>Kein Titel, weil nicht zentriert und nicht fett</mark></p>
         <ul><li>Erster Punkt</li><li><strong>Zweiter</strong> Punkt</li></ul>
         <p>Rot</p>
       HTML
+    end
+
+    it 'keeps green text inside paragraphs' do
+      html = '<p>Hallo <span style="color: #00b050">grün</span> und <font color="#ff0000">rot</font></p>'
+      expect(described_class.from_libreoffice_html(html)).to eq('<p>Hallo <mark>grün</mark> und rot</p>')
     end
   end
 
@@ -65,6 +70,30 @@ RSpec.describe ArticleText do
              '<p>[folgende Termine bitte in die 1. Spalte – siehe Entwurf]</p><p>Ende</p>'
       expect(described_class.remove_photo_placeholders(html))
         .to eq('<p>Text</p><p>[folgende Termine bitte in die 1. Spalte – siehe Entwurf]</p><p>Ende</p>')
+    end
+  end
+
+  describe '.body_blocks and .signature_size' do
+    def blocks(html)
+      nodes = described_class.body_blocks(html)
+      [nodes.map(&:to_html), described_class.signature_size(nodes)]
+    end
+
+    it 'finds signatures with several lines' do
+      expect(blocks('<h2>Liebe Bürger,</h2><p>Text</p><p><em>Ihr Bürgermeister</em></p><p><em>H.-P. Stuhr</em></p>'))
+        .to eq([['<p>Text</p>', '<p><em>Ihr Bürgermeister</em></p>', '<p><em>H.-P. Stuhr</em></p>'], 2])
+      expect(blocks('<p>Text</p><p><em>Freundliche Grüße,<br>Anke Kieseler</em></p>').last).to eq(1)
+    end
+
+    it 'separates a signature after a line break in the last paragraph' do
+      expect(blocks('<p>Eins.<br><br>Zwei.<br><br><em>Wolfgang Dalk</em></p>'))
+        .to eq([['<p>Eins.<br><br>Zwei.</p>', '<p><em>Wolfgang Dalk</em></p>'], 1])
+    end
+
+    it 'keeps other last paragraphs' do
+      expect(blocks('<p>Eins <em>kursiv</em><br><strong>fett</strong></p>'))
+        .to eq([['<p>Eins <em>kursiv</em><br><strong>fett</strong></p>'], 0])
+      expect(blocks("<p>Text</p><p><em>#{'Sehr lang ' * 10}</em></p>").last).to eq(0)
     end
   end
 

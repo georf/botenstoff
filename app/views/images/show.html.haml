@@ -6,8 +6,9 @@
 .row.mt-3
   .col-lg-7.mb-4
     = image_tag image_version_path(version, variant: :preview), alt: @image.caption.to_s, class: 'image-preview border'
-    %p.mt-2
+    .d-flex.flex-wrap.gap-2.mt-2
       = link_to t('.download'), image_version_path(version), class: 'btn btn-success btn-lg'
+      = render 'images/destroy', image: @image, size: 'btn-lg'
   .col-lg-5
     .card
       .card-body

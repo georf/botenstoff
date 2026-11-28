@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # Schreibt das HTML eines Artikeltextes (ArticleText) als Word-Datei (docx) im Stil der bisherigen Zulieferungen:
-# Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz; Autorzeile (letzter kurzer, kursiver Absatz)
-# rechtsbündig; Foto-Platzhalter für die Druckerei am Ende.
+# Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz, markierter Text (mark) grün; Unterschrift
+# (kurze, kursive Absätze am Ende, siehe ArticleText.signature_size) rechtsbündig; Foto-Platzhalter für die
+# Druckerei am Ende.
 #   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam' }]
 #   ArticleText::Docx.new(html, photos:).to_s # => Binärdaten der docx
 class ArticleText::Docx
@@ -13,7 +14,6 @@ class ArticleText::Docx
   BODY_SIZE = 19 # halbe Punkte: 9,5 pt
   HEADING_SIZE = 32
   PLACEHOLDER_SIZE = 20
-  MAX_AUTHOR_LENGTH = 80
 
   Run = Data.define(:text, :bold, :italic, :color, :size, :break) do
     def self.text(text, bold: false, italic: false, color: nil, size: nil)
@@ -25,7 +25,8 @@ class ArticleText::Docx
   Paragraph = Data.define(:runs, :align, :heading)
 
   def initialize(html, photos: [])
-    @html = html.to_s
+    @fragment = Nokogiri::HTML5.fragment(html.to_s)
+    ArticleText.separate_signature(@fragment)
     @photos = photos
   end
 
@@ -48,7 +49,7 @@ class ArticleText::Docx
   def paragraphs
     @paragraphs ||= begin
       list = text_paragraphs
-      mark_author(list)
+      mark_signature(list)
       list + placeholder_paragraphs
     end
   end
@@ -56,7 +57,7 @@ class ArticleText::Docx
   private
 
   def text_paragraphs
-    paragraphs = Nokogiri::HTML5.fragment(@html).children.flat_map do |node|
+    paragraphs = @fragment.children.flat_map do |node|
       next [] unless node.element?
 
       case node.name
@@ -75,15 +76,16 @@ class ArticleText::Docx
     end
   end
 
-  def runs_for(node, bold: false, italic: false)
+  def runs_for(node, bold: false, italic: false, color: nil)
     node.children.flat_map do |child|
       if child.text?
-        child.text.empty? ? [] : [Run.text(child.text.gsub(/\s+/, ' '), bold:, italic:)]
+        child.text.empty? ? [] : [Run.text(child.text.gsub(/\s+/, ' '), bold:, italic:, color:)]
       elsif child.name == 'br'
         [Run.line_break]
       elsif child.element?
         runs_for(child, bold: bold || %w[strong b].include?(child.name),
-                        italic: italic || %w[em i].include?(child.name))
+                        italic: italic || %w[em i].include?(child.name),
+                        color: child.name == 'mark' ? HEADING_COLOR : color)
       else
         []
       end
@@ -92,16 +94,13 @@ class ArticleText::Docx
 
   def heading_run(text) = Run.text(text, bold: true, italic: true, color: HEADING_COLOR, size: HEADING_SIZE)
 
-  # letzter Absatz ist die Autorzeile, wenn er kurz und ganz kursiv ist
-  def mark_author(list)
-    last = list.last
-    return if last.nil? || last.heading
+  # Unterschrift am Ende rechtsbündig (leere Absätze sind in list schon aussortiert, wie in signature_size)
+  def mark_signature(list)
+    nodes = @fragment.children.select { |node| node.element? && node.text.strip.present? }
+    count = ArticleText.signature_size(nodes)
+    return if count.zero? || count > list.size
 
-    text_runs = last.runs.reject(&:break)
-    text = text_runs.map(&:text).join.strip
-    return unless text.present? && text.length <= MAX_AUTHOR_LENGTH && text_runs.all?(&:italic)
-
-    list[-1] = last.with(align: 'right')
+    ((list.size - count)...list.size).each { |index| list[index] = list[index].with(align: 'right') }
   end
 
   def placeholder_paragraphs

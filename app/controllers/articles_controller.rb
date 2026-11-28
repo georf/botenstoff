@@ -41,6 +41,6 @@ class ArticlesController < ApplicationController
   protected
 
   def article_params
-    params.expect(article: %i[title issue_id])
+    params.expect(article: %i[title short_name issue_id])
   end
 end

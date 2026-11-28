@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
-# Text eines Artikels als schlichtes HTML: Überschrift (h2), Absätze, fett, kursiv, Listen.
+# Text eines Artikels als schlichtes HTML: Überschrift (h2), Absätze, fett, kursiv, grün (mark), Listen.
 # Quellen sind hochgeladene Word-/odt-Dateien (Umwandlung per LibreOffice) oder der Editor Trix im Browser.
 module ArticleText
-  TAGS = %w[h2 p br strong em ul ol li].freeze
+  TAGS = %w[h2 p br strong em mark ul ol li].freeze
   BLOCK_TAGS = %w[h2 p ul ol].freeze
   MAX_HEADING_LENGTH = 200
+  MAX_SIGNATURE_LENGTH = 80
+  MAX_SIGNATURE_LINES = 3
   CONVERSION_TIMEOUT = 120
 
   class ConversionError < StandardError; end
@@ -90,9 +92,47 @@ module ArticleText
 
   # Absätze und Listen des Fließtextes ohne Überschrift und alte Foto-Platzhalter (für Layout und Bildpositionen)
   def self.body_blocks(html)
-    Nokogiri::HTML5.fragment(remove_photo_placeholders(html)).children.select do |node|
+    fragment = Nokogiri::HTML5.fragment(remove_photo_placeholders(html))
+    separate_signature(fragment)
+    fragment.children.select do |node|
       node.element? && node.name != 'h2' && node.text.strip.present?
     end
+  end
+
+  # Anzahl der Absätze am Ende, die zur Unterschrift gehören (rechtsbündig): kurz und ganz kursiv, höchstens drei,
+  # z. B. „Ihr Bürgermeister“ / „Hans-Peter Stuhr“ oder „Constance Beiersdorf“ / „Kita-Leitung“
+  def self.signature_size(nodes)
+    nodes.reverse.take_while { |node| signature?(node) }.size.clamp(0, MAX_SIGNATURE_LINES)
+  end
+
+  def self.signature?(node)
+    text = node.text.squish
+    italic = node.css('em, i').map { |em| em.text.squish }.join(' ').squish
+    node.name == 'p' && text.present? && text.length <= MAX_SIGNATURE_LENGTH && text == italic
+  end
+
+  # Steht die Unterschrift nach einem Zeilenumbruch im letzten Absatz („… Text.<br><br><em>Name</em>“, so entsteht
+  # es im Editor), wird sie ein eigener Absatz. Verändert das übergebene Fragment.
+  def self.separate_signature(fragment)
+    last = fragment.children.to_a.rfind(&:element?)
+    return unless last&.name == 'p'
+
+    br = last.children.to_a.rfind { |child| child.element? && child.name == 'br' }
+    return if br.nil?
+
+    tail = br.xpath('following-sibling::node()')
+    signature = Nokogiri::XML::Node.new('p', fragment.document)
+    tail.each { |node| signature.add_child(node.dup) }
+    return unless signature?(signature)
+
+    tail.each(&:remove)
+    # Zeilenumbrüche vor der Unterschrift fallen weg
+    br = br.previous_sibling.tap { br.remove } while break_or_blank?(br)
+    last.add_next_sibling(signature) if last.text.strip.present?
+  end
+
+  def self.break_or_blank?(node)
+    node && ((node.element? && node.name == 'br') || (node.text? && node.text.strip.empty?))
   end
 
   def self.heading(html)
@@ -132,9 +172,9 @@ module ArticleText
     # Inhalt eines Absatzes: Leerraum zusammenfassen, Fett/Kursiv-Stücke verbinden, Ränder kürzen
     def block_html(node)
       inline_html(node)
-        .gsub(%r{</(strong|em)>(\s*)<\1>}, '\\2')
+        .gsub(%r{</(strong|em|mark)>(\s*)<\1>}, '\\2')
         .gsub(/\s+/, ' ')
-        .gsub(%r{\s+(</(?:strong|em)>)}, '\\1 ')
+        .gsub(%r{\s+(</(?:strong|em|mark)>)}, '\\1 ')
         .gsub(/\A(?:\s|<br>)+|(?:\s|<br>)+\z/, '')
         .gsub(/ {2,}/, ' ')
     end
@@ -155,6 +195,7 @@ module ArticleText
       case child.name
       when 'b', 'strong' then wrap('strong', inline_html(child))
       when 'i', 'em' then wrap('em', inline_html(child))
+      when 'font', 'span' then green?(child) ? wrap('mark', inline_html(child)) : inline_html(child)
       when 'br' then '<br>'
       when 'img', 'style', 'script' then ''
       when 'p', 'div' then " #{inline_html(child)} "
@@ -168,6 +209,14 @@ module ArticleText
       leading = content[/\A\s*/]
       trailing = content[/\s*\z/]
       "#{leading}<#{tag}>#{content.strip}</#{tag}>#{trailing}"
+    end
+
+    # grüne Schrift aus Word (z. B. #538135, „Grün, Akzent 6, dunkler“) wird zu mark
+    def green?(node)
+      color = node['color'].presence || node['style'].to_s[/(?:\A|;)\s*color:\s*([^;]+)/, 1]
+      hex = color.to_s.strip[/\A#(\h{6})\z/, 1] or return false
+      red, green, blue = hex.scan(/../).map(&:hex)
+      green >= red + 30 && green >= blue + 30
     end
 
     def alignment(node)

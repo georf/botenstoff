@@ -5,7 +5,7 @@
   - if can?(:update, @article)
     = link_to t('.edit'), edit_article_path(@article), class: 'btn btn-outline-primary'
 %p.text-body-secondary
-  = t('.meta', issue: @article.issue.title, user: @article.created_by.name)
+  = t('.meta', issue: @article.issue.title, user: @article.created_by.name, short_name: @article.file_short_name)
   %br
   - if @article.planned?
     = t('.planned', page: @article.page_from, number: @article.issue.page_plan.number_for(@article))
@@ -31,6 +31,7 @@
             = link_to t('.edit_text'), new_article_article_file_path(@article), class: 'btn btn-primary btn-lg'
           - if latest.file.attached?
             = link_to t('.download'), article_file_path(latest), class: 'btn btn-outline-success btn-lg'
+          = render 'article_files/destroy', article_file: latest, number: @article_files.size, size: 'btn-lg'
     - if @article_files.size > 1
       %h3.h4.mt-4= t('.older_files')
       %ul.list-unstyled.version-list
@@ -48,6 +49,7 @@
                     class: 'btn btn-outline-primary'
                 - if article_file.file.attached?
                   = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
+                = render 'article_files/destroy', article_file:, number: @article_files.size - index - 1
   - if can?(:create, ArticleFile)
     .card.mt-4
       .card-body

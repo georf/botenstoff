@@ -10,15 +10,15 @@ class Ability
     if user.admin?
       can :manage, :all
       cannot :destroy, :all
-      can :destroy, ArticleImage # nur die Verwendung eines Bildes in einem anderen Artikel, nicht das Bild
+      can :destroy, [ArticleFile, Image, ArticleImage]
       return
     end
 
-    # Vorerst sehen und bearbeiten alle Redakteure alles. Gelöscht wird nichts.
+    # Vorerst sehen und bearbeiten alle Redakteure alles. Löschen nur Textfassungen und Bilder.
     can %i[read create update], Issue
     can %i[read create update], Article
-    can %i[read create], ArticleFile
-    can %i[read create update], Image
+    can %i[read create destroy], ArticleFile
+    can %i[read create update destroy], Image
     can %i[read create], ImageVersion
     can %i[create update destroy], ArticleImage
     can :change_password, User, id: user.id

@@ -53,4 +53,16 @@ RSpec.describe 'Article images' do
     expect(response).to redirect_to(article_path(article, anchor: 'bilder'))
     expect(article.reload.used_images).to eq([second, image])
   end
+
+  it 'deletes an image with all versions, also where it was borrowed' do
+    ArticleImage.create!(article: title_page, image:)
+    get article_path(article)
+    expect(response.body).to include('Bild löschen', 'Es verschwindet auch aus „Titelseite“.')
+
+    delete image_path(image)
+    expect(response).to redirect_to(article_path(article, anchor: 'bilder'))
+    expect(Image.exists?(image.id)).to be(false)
+    expect(ImageVersion.where(image_id: image.id)).to be_empty
+    expect(title_page.article_images.reload).to be_empty
+  end
 end

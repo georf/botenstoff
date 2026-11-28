@@ -4,9 +4,9 @@
 class Image < ApplicationRecord
   belongs_to :article, touch: true
   belongs_to :created_by, class_name: 'User'
-  has_many :image_versions, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error,
-                                                                        inverse_of: :image
-  has_many :article_images, dependent: :restrict_with_error
+  has_many :image_versions, -> { order(created_at: :desc, id: :desc) }, dependent: :destroy, inverse_of: :image
+  # beim Löschen verschwindet das Bild auch aus den Artikeln, die es übernommen haben
+  has_many :article_images, dependent: :destroy
 
   # nur für das Formular „Neues Bild“ (die Datei gehört zur ersten Version)
   attr_accessor :file

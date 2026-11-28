@@ -6,7 +6,7 @@ class ArticleFilesController < ApplicationController
 
   load_and_authorize_resource :article, only: %i[new create]
   load_and_authorize_resource through: :article, only: %i[new create]
-  load_and_authorize_resource only: :show
+  load_and_authorize_resource only: %i[show destroy]
 
   def show
     raise ActiveRecord::RecordNotFound unless @article_file.file.attached?
@@ -31,6 +31,11 @@ class ArticleFilesController < ApplicationController
     else
       render_article_page(@article, article_file: @article_file)
     end
+  end
+
+  def destroy
+    @article_file.destroy!
+    redirect_to article_path(@article_file.article, anchor: 'texte'), notice: t('.done')
   end
 
   protected

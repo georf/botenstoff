@@ -2,5 +2,7 @@
   = render 'shared/errors', record: article
   = f.input :title, input_html: { autofocus: true }
   - if article.persisted?
+    = f.input :short_name, required: false, hint: t('articles.form.short_name_hint', suggestion: article.suggested_short_name),
+      input_html: { placeholder: article.suggested_short_name, maxlength: 40 }
     = f.association :issue, collection: Issue.sorted, include_blank: false, hint: t('articles.form.issue_hint')
   = f.button :submit, class: 'btn-primary btn-lg'

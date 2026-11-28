@@ -1,0 +1,7 @@
+- if can?(:destroy, image)
+  - others = image.article_images.map(&:article).reject { it.id == image.article_id }
+  - confirm = t('images.destroy.confirm')
+  - confirm += " #{t('images.destroy.confirm_used', articles: others.map { "„#{it.title}“" }.to_sentence)}" if others.any?
+  - confirm += " #{t('images.destroy.continue')}"
+  = button_to t('images.destroy.button'), image_path(image), method: :delete,
+    class: ['btn btn-outline-danger', local_assigns[:size]], form: { data: { turbo_confirm: confirm } }

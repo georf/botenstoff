@@ -1,0 +1,4 @@
+- if can?(:destroy, article_file)
+  = button_to t('article_files.destroy.button', number:), article_file_path(article_file), method: :delete,
+    class: ['btn btn-outline-danger', local_assigns[:size]],
+    form: { data: { turbo_confirm: t('article_files.destroy.confirm', number:) } }

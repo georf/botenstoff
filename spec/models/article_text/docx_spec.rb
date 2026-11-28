@@ -47,6 +47,29 @@ RSpec.describe ArticleText::Docx do
     end
   end
 
+  it 'writes green text in the heading color and LibreOffice reads it back as green' do
+    docx = described_class.new('<p>Hallo <mark>grüne</mark> Welt</p>')
+    expect(docx.paragraphs.first.runs.map { [it.text, it.color] })
+      .to eq([['Hallo ', nil], ['grüne', '538135'], [' Welt', nil]])
+
+    Tempfile.create(%w[test .docx]) do |file|
+      file.binmode
+      file.write(docx.to_s)
+      file.flush
+      expect(ArticleText.convert(file.path, extension: '.docx')).to include('Hallo <mark>grüne</mark> Welt')
+    end
+  end
+
+  it 'aligns signatures with several lines or after a line break right' do
+    paragraphs = described_class.new('<p>Text</p><p><em>Ihr Bürgermeister</em></p><p><em>Hans-Peter Stuhr</em></p>')
+                                .paragraphs
+    expect(paragraphs.map(&:align)).to eq(%w[both right right])
+
+    paragraphs = described_class.new('<p>Text<br><br><em>Wolfgang Dalk</em></p>').paragraphs
+    expect(paragraphs.map { |paragraph| [paragraph.runs.map(&:text).join, paragraph.align] })
+      .to eq([%w[Text both], ['Wolfgang Dalk', 'right']])
+  end
+
   it 'does not treat long or upright last paragraphs as author' do
     expect(described_class.new('<p>Text</p><p>Normaler Schluss</p>').paragraphs.last.align).to eq('both')
   end
