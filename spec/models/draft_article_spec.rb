@@ -43,6 +43,18 @@ RSpec.describe DraftArticle do
     expect(figures.map(&:photographer)).to eq(['Erika Mustermann'] * 2)
   end
 
+  it 'groups the items around photos over the whole page' do
+    article.article_images.find_by(image: images[0]).update!(size: :page, paragraph: 2)
+    groups = described_class.new(article.reload, image_paths: paths).item_groups
+    expect(groups.map { |group| item_labels_of(group) }).to eq(
+      [%w[Eins Zwei], ["bild-#{images[0].id}"], ["bild-#{images[1].id}", 'Drei', 'Vier', 'Erika Mustermann']],
+    )
+  end
+
+  def item_labels_of(items)
+    items.map { it.is_a?(DraftArticle::Figure) ? it.path[/bild-\d+/] : Nokogiri::HTML5.fragment(it.html).text }
+  end
+
   it 'separates text and photos for photos in the right column' do
     article.update!(layout_style: 'photos_right')
     draft = described_class.new(article.reload, image_paths: paths)

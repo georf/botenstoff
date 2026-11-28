@@ -50,6 +50,14 @@ RSpec.describe DraftRenderer do
     expect(renderer.call.warnings).to be_empty
   end
 
+  it 'interrupts the columns for photos over the whole page' do
+    collage = article('Highlights', 1, html: '<h2>Highlights</h2><p>Vorher</p><p>Nachher</p>')
+    create(:image, article: collage).article_images.sole.update!(size: :page, paragraph: 1)
+    html = Nokogiri::HTML5(described_class.new(issue).html)
+    expect(html.css('article .body').pluck('class')).to eq(['body columns-3', 'body columns-1', 'body columns-3'])
+    expect(html.css('article .body')[1].at_css('figure')['class']).to eq('size-page')
+  end
+
   it 'warns when articles do not start on the planned page' do
     article('Kurz', 2, html: '<p>Kurz</p>', page_to: 3)
     article('Rutscht nach vorn', 3, html: '<h2>Rutscht nach vorn</h2><p>Text</p>')

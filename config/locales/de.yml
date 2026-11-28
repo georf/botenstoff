@@ -214,6 +214,7 @@ de:
         small: klein
         medium: mittel
         large: groß
+        page: ganze Seite
       remove_confirm: Das Bild wird nur aus diesem Artikel entfernt, in seinem eigenen Artikel bleibt es. Fortfahren?
       open: Bild ansehen
       meta:

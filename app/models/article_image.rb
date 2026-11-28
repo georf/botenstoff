@@ -3,7 +3,8 @@
 # Verwendung eines Bildes in einem Artikel mit Reihenfolge (F1, F2, …). Ein Bild gehört zu dem Artikel, in dem es
 # hochgeladen wurde (Image#article), kann aber in weiteren Artikeln derselben Ausgabe verwendet werden.
 class ArticleImage < ApplicationRecord
-  enum :size, { small: 'small', medium: 'medium', large: 'large' }, prefix: :size, validate: true
+  # page: über alle Spalten, so groß wie die Seite unter der Überschrift (z. B. Collage auf der letzten Seite)
+  enum :size, { small: 'small', medium: 'medium', large: 'large', page: 'page' }, prefix: :size, validate: true
 
   belongs_to :article, touch: true
   belongs_to :image

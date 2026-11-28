@@ -50,6 +50,11 @@ RSpec.describe DraftDocx do
     expect(widths).to eq([3722, 3722, 2308])
     expect(widths.sum + (2 * 283)).to eq(DraftDocx::TEXT_WIDTH)
 
+    image.article_images.find_by(article: leitartikel).update!(size: :page, paragraph: 1)
+    leitartikel.update!(layout_style: 'normal')
+    sections = described_class.new(issue.reload).sections
+    expect(sections[1..4].map { [it.columns, it.paragraphs.size] }).to eq([[1, 1], [3, 1], [1, 2], [3, 2]])
+
     Tempfile.create(%w[entwurf .docx]) do |file|
       file.binmode
       file.write(data)

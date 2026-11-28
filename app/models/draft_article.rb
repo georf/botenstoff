@@ -3,7 +3,10 @@
 # Ein Artikel, aufbereitet für den Entwurf: Überschrift, Fließtext-Blöcke und Fotos an ihrer Position.
 # Fotos ohne festgelegte Position (ArticleImage#paragraph) werden gleichmäßig im Text verteilt.
 class DraftArticle
-  Figure = Data.define(:path, :photographer, :size)
+  Figure = Data.define(:path, :photographer, :size) do
+    # über alle Spalten und so groß wie die Seite
+    def page? = size == 'page'
+  end
   Block = Data.define(:html, :author)
   # Satzspiegel des Entwurfs (A4, 14 mm Ränder) und Spaltenabstand in mm
   TEXT_WIDTH_MM = 182
@@ -45,6 +48,14 @@ class DraftArticle
   def figures
     article.article_images.select { |usage| @image_paths.key?(usage.image_id) }.map { |usage| figure(usage) }
   end
+
+  # items in Gruppen für die Spalten: Fotos über die ganze Seite stehen allein, der Text davor und danach läuft
+  # jeweils in eigenen Spalten
+  def item_groups
+    items.slice_when { |before, after| page_figure?(before) || page_figure?(after) }.to_a
+  end
+
+  def page_figure?(item) = item.is_a?(Figure) && item.page?
 
   # Fließtext und Fotos in Reihenfolge: Block oder Figure
   def items

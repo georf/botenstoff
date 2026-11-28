@@ -42,11 +42,14 @@
       .photo-column figure img { width: 100%; max-height: none; object-fit: cover; }
       .photo-column figure.size-small img { max-height: 40mm; }
       .photo-column figure.size-medium img { max-height: 62mm; }
-      .photo-column figure.size-large img { max-height: 95mm; }
+      .photo-column figure.size-large img, .photo-column figure.size-page img { max-height: 95mm; }
       figure { display: table; margin: 1mm auto 3mm; position: relative; break-inside: avoid; }
       figure img { display: block; max-width: 100%; max-height: 62mm; width: auto; height: auto; }
       figure.size-small img { max-height: 40mm; }
       figure.size-large img { max-height: 95mm; }
+      /* ganze Seite: über alle Spalten, Seite (269 mm) abzüglich Überschrift */
+      figure.size-page { margin: 0 auto 3mm; }
+      figure.size-page img { max-height: 248mm; }
       figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
       .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
       .empty-page { margin-top: 100mm; text-align: center; color: #9a9a9a; font: italic 14pt "DejaVu Sans Condensed", sans-serif; }
@@ -78,10 +81,11 @@
               .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + DraftArticle::COLUMN_GAP_MM).round(2)}mm" }
                 - draft_article.blocks.each do |block|
                   != block.author ? block.html.sub('<p>', '<p class="author">') : block.html
-          - else
-            .body{ class: "columns-#{draft_article.columns}" }
-              - if draft_article.text?
-                - draft_article.items.each do |item|
+          - elsif draft_article.text?
+            -# Fotos über die ganze Seite unterbrechen die Spalten (column-span kann WeasyPrint nicht)
+            - draft_article.item_groups.each do |group|
+              .body{ class: "columns-#{draft_article.page_figure?(group.first) ? 1 : draft_article.columns}" }
+                - group.each do |item|
                   - if item.is_a?(DraftArticle::Figure)
                     %figure{ class: "size-#{item.size}" }
                       %img{ src: item.path, alt: '' }
@@ -90,8 +94,9 @@
                     != item.html.sub('<p>', '<p class="author">')
                   - else
                     != item.html
-              - else
-                .missing= t('draft.text_missing')
+          - else
+            .body
+              .missing= t('draft.text_missing')
           -# ohne Text belegt ein mehrseitig geplanter Beitrag trotzdem seine Seiten
           - unless draft_article.text?
             - (draft_article.article.last_page - draft_article.article.page_from).times do

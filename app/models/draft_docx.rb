@@ -19,7 +19,7 @@ class DraftDocx
   TWIPS_PER_MM = 1440 / 25.4
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
-  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95 }.freeze
+  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 248 }.freeze
   NAMESPACES = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' \
                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' \
                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' \
@@ -114,10 +114,28 @@ class DraftDocx
     border = draft_article.layout_style == 'box'
     widths = photos_right_widths(draft_article) if photos_right?(draft_article)
     columns = widths&.size || draft_article.columns
-    [
-      Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1, new_page:),
-      Section.new(paragraphs: body_paragraphs(draft_article, box:, border:), columns:, new_page: false, widths:),
-    ]
+    heading = Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1, new_page:)
+    return [heading, *page_figure_sections(draft_article, columns, border:)] if page_figures?(draft_article)
+
+    body = body_paragraphs(draft_article, box:, border:)
+    [heading, Section.new(paragraphs: body, columns:, new_page: false, widths:)]
+  end
+
+  def page_figures?(draft_article)
+    draft_article.text? && !photos_right?(draft_article) && draft_article.items.any? { draft_article.page_figure?(it) }
+  end
+
+  # Fotos über die ganze Seite stehen in einem eigenen einspaltigen Abschnitt, der Text davor und danach in Spalten
+  def page_figure_sections(draft_article, columns, border:)
+    box = %w[box list].include?(draft_article.layout_style)
+    draft_article.item_groups.map do |group|
+      if draft_article.page_figure?(group.first)
+        Section.new(paragraphs: figure_paragraphs(group.first, TEXT_WIDTH, border:), columns: 1, new_page: false)
+      else
+        Section.new(paragraphs: items_paragraphs(group, draft_article.columns, box:, border:), columns:,
+                    new_page: false)
+      end
+    end
   end
 
   def heading_paragraph(text, box:, border:)
@@ -142,9 +160,13 @@ class DraftDocx
     return missing_paragraphs(draft_article) unless draft_article.text?
     return photos_right_paragraphs(draft_article) if photos_right?(draft_article)
 
-    draft_article.items.flat_map do |item|
+    items_paragraphs(draft_article.items, draft_article.columns, box:, border:)
+  end
+
+  def items_paragraphs(items, columns, box:, border:)
+    items.flat_map do |item|
       if item.is_a?(DraftArticle::Figure)
-        figure_paragraphs(item, column_width(draft_article.columns), border:)
+        figure_paragraphs(item, column_width(columns), border:)
       else
         block_paragraphs(item, box:, border:)
       end
