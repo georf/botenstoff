@@ -50,7 +50,8 @@
       /* ganze Seite: über alle Spalten, Seite (269 mm) abzüglich Überschrift */
       figure.size-page { margin: 0 auto 3mm; }
       figure.size-page img { max-height: 248mm; }
-      figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
+      /* Fotonachweis weiß im Bild wie im Heft, mit dunklem Hintergrund, damit er auch auf hellen Stellen lesbar ist */
+      figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; background: rgba(0, 0, 0, 0.55); padding: 0.2mm 0.8mm; }
       .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
       .empty-page { margin-top: 100mm; text-align: center; color: #9a9a9a; font: italic 14pt "DejaVu Sans Condensed", sans-serif; }
   %body
