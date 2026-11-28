@@ -43,6 +43,18 @@ RSpec.describe DraftArticle do
     expect(figures.map(&:photographer)).to eq(['Erika Mustermann'] * 2)
   end
 
+  it 'separates text and photos for photos in the right column' do
+    article.update!(layout_style: 'photos_right')
+    draft = described_class.new(article.reload, image_paths: paths)
+    expect(draft).to be_photos_right
+    expect(draft.text_columns).to eq(2)
+    expect(draft.blocks.map { Nokogiri::HTML5.fragment(it.html).text }).to eq(%w[Eins Zwei Drei Vier] +
+                                                                               ['Erika Mustermann'])
+    expect(draft.figures.map { it.path[/bild-\d+/] }).to eq(images.map { "bild-#{it.id}" })
+    article.update!(columns: 1)
+    expect(described_class.new(article.reload).text_columns).to eq(1)
+  end
+
   it 'falls back to the title without text' do
     other = create(:article, title: 'Ohne Text')
     draft = described_class.new(other, image_paths: {})

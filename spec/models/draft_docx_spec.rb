@@ -43,6 +43,10 @@ RSpec.describe DraftDocx do
     expect(xml).to include('<w:cols w:num="2"', '<w:type w:val="nextPage"/>', 'w:color="007A38"', 'Foto: Uta')
     expect(files['word/header1.xml']).to include('September 2026 · Seite', ' PAGE ')
 
+    leitartikel.update!(layout_style: 'photos_right')
+    xml = entries(described_class.new(issue).to_s)['word/document.xml']
+    expect(xml).to include('<w:br w:type="column"/>', '<w:cols w:num="3"')
+
     Tempfile.create(%w[entwurf .docx]) do |file|
       file.binmode
       file.write(data)

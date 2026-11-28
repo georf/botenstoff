@@ -36,6 +36,13 @@
       .body ul, .body ol { margin: 0 0 2.2mm; padding-left: 4mm; }
       .body .author { text-align: right; }
       .body mark { background: none; color: #007a38; }
+      .photos-right { display: flow-root; }
+      .photo-column { float: right; }
+      .photo-column figure { display: block; margin: 0 0 3mm; }
+      .photo-column figure img { width: 100%; max-height: none; object-fit: cover; }
+      .photo-column figure.size-small img { max-height: 40mm; }
+      .photo-column figure.size-medium img { max-height: 62mm; }
+      .photo-column figure.size-large img { max-height: 95mm; }
       figure { display: table; margin: 1mm auto 3mm; position: relative; break-inside: avoid; }
       figure img { display: block; max-width: 100%; max-height: 62mm; width: auto; height: auto; }
       figure.size-small img { max-height: 40mm; }
@@ -58,19 +65,33 @@
         - new_page = index.zero? && !page[:continued] && page[:number] > 1
         %article{ class: ["layout-#{draft_article.layout_style}", ('new-page' if new_page)] }
           %h2= draft_article.heading
-          .body{ class: "columns-#{draft_article.columns}" }
-            - if draft_article.text?
-              - draft_article.items.each do |item|
-                - if item.is_a?(DraftArticle::Figure)
-                  %figure{ class: "size-#{item.size}" }
-                    %img{ src: item.path, alt: '' }
-                    %figcaption= t('draft.photo', photographer: item.photographer.presence || t('draft.photographer_missing'))
-                - elsif item.author
-                  != item.html.sub('<p>', '<p class="author">')
-                - else
-                  != item.html
-            - else
-              .missing= t('draft.text_missing')
+          -# Leitartikel Seite 1: Text in den linken Spalten, Fotos untereinander in der rechten
+          - if draft_article.photos_right? && draft_article.text?
+            -# Breite der Fotospalte wie eine Textspalte (182 mm Satzspiegel, 5 mm Abstand)
+            - photo_width = (182 - (5 * draft_article.text_columns)) / (draft_article.text_columns + 1.0)
+            .photos-right
+              .photo-column{ style: "width: #{photo_width.round(2)}mm" }
+                - draft_article.figures.each do |figure|
+                  %figure{ class: "size-#{figure.size}" }
+                    %img{ src: figure.path, alt: '' }
+                    %figcaption= t('draft.photo', photographer: figure.photographer.presence || t('draft.photographer_missing'))
+              .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + 5).round(2)}mm" }
+                - draft_article.blocks.each do |block|
+                  != block.author ? block.html.sub('<p>', '<p class="author">') : block.html
+          - else
+            .body{ class: "columns-#{draft_article.columns}" }
+              - if draft_article.text?
+                - draft_article.items.each do |item|
+                  - if item.is_a?(DraftArticle::Figure)
+                    %figure{ class: "size-#{item.size}" }
+                      %img{ src: item.path, alt: '' }
+                      %figcaption= t('draft.photo', photographer: item.photographer.presence || t('draft.photographer_missing'))
+                  - elsif item.author
+                    != item.html.sub('<p>', '<p class="author">')
+                  - else
+                    != item.html
+              - else
+                .missing= t('draft.text_missing')
           -# ohne Text belegt ein mehrseitig geplanter Beitrag trotzdem seine Seiten
           - unless draft_article.text?
             - (draft_article.article.last_page - draft_article.article.page_from).times do

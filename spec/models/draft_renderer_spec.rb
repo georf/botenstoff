@@ -38,6 +38,18 @@ RSpec.describe DraftRenderer do
     end
   end
 
+  it 'puts the photos of the title article into the right column' do
+    leitartikel = article('Leitartikel', 1, html: "<h2>An unsere Leser</h2>#{'<p>Text über das Dorf.</p>' * 20}")
+    leitartikel.update!(layout_style: 'photos_right')
+    create_list(:image, 2, article: leitartikel, photographer: 'Uta')
+    renderer = described_class.new(issue)
+    html = Nokogiri::HTML5(renderer.html)
+    expect(html.css('.photos-right .photo-column figure').size).to eq(2)
+    expect(html.at_css('.photos-right .body')['class']).to include('columns-2')
+    expect(html.css('.photos-right .body figure')).to be_empty
+    expect(renderer.call.warnings).to be_empty
+  end
+
   it 'warns when articles do not start on the planned page' do
     article('Kurz', 2, html: '<p>Kurz</p>', page_to: 3)
     article('Rutscht nach vorn', 3, html: '<h2>Rutscht nach vorn</h2><p>Text</p>')

@@ -22,6 +22,19 @@ class DraftArticle
 
   def text? = html.present?
 
+  def photos_right? = article.layout_photos_right?
+
+  # Spalten für den Fließtext; bei „Fotos rechts“ ist die letzte Spalte für die Fotos (mindestens 1 Textspalte)
+  def text_columns = photos_right? ? [columns - 1, 1].max : columns
+
+  # Fließtext ohne Fotos (für „Fotos rechts“)
+  def blocks = text_blocks
+
+  # alle Fotos in Reihenfolge F1, F2, … (für „Fotos rechts“)
+  def figures
+    article.article_images.select { |usage| @image_paths.key?(usage.image_id) }.map { |usage| figure(usage) }
+  end
+
   # Fließtext und Fotos in Reihenfolge: Block oder Figure
   def items
     blocks = text_blocks

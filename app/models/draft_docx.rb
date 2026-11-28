@@ -106,12 +106,12 @@ class DraftDocx
   end
 
   def article_sections(draft_article, new_page)
-    box = draft_article.layout_style != 'normal'
+    box = %w[box list].include?(draft_article.layout_style)
     border = draft_article.layout_style == 'box'
+    columns = photos_right?(draft_article) ? draft_article.text_columns + 1 : draft_article.columns
     [
       Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1, new_page:),
-      Section.new(paragraphs: body_paragraphs(draft_article, box:, border:), columns: draft_article.columns,
-                  new_page: false),
+      Section.new(paragraphs: body_paragraphs(draft_article, box:, border:), columns:, new_page: false),
     ]
   end
 
@@ -124,8 +124,11 @@ class DraftDocx
     end
   end
 
+  def photos_right?(draft_article) = draft_article.photos_right? && draft_article.text?
+
   def body_paragraphs(draft_article, box:, border:)
     return missing_paragraphs(draft_article) unless draft_article.text?
+    return photos_right_paragraphs(draft_article) if photos_right?(draft_article)
 
     draft_article.items.flat_map do |item|
       if item.is_a?(DraftArticle::Figure)
@@ -134,6 +137,16 @@ class DraftDocx
         block_paragraphs(item, box:, border:)
       end
     end
+  end
+
+  # Leitartikel Seite 1: Text in den ersten Spalten, nach einem Spaltenumbruch die Fotos in der letzten
+  def photos_right_paragraphs(draft_article)
+    columns = draft_article.text_columns + 1
+    text = draft_article.blocks.flat_map { |block| block_paragraphs(block, box: false, border: false) }
+    photos = draft_article.figures.each_with_index.flat_map do |figure, index|
+      figure_paragraphs(figure, columns, border: false, column_break: index.zero?)
+    end
+    text + photos
   end
 
   def missing_paragraphs(draft_article)
@@ -160,13 +173,14 @@ class DraftDocx
     end
   end
 
-  def figure_paragraphs(figure, columns, border:)
+  def figure_paragraphs(figure, columns, border:, column_break: false)
     path = figure.path.delete_prefix('file://')
     width, height = image_size(path, columns, figure.size)
     photographer = figure.photographer.presence || I18n.t('draft.photographer_missing')
+    drawing = drawing_xml(media_for(path), width, height)
+    drawing = "<w:r><w:br w:type=\"column\"/></w:r>#{drawing}" if column_break
     [
-      paragraph_xml(drawing_xml(media_for(path), width, height), align: 'center', keep_next: true, border:,
-                                                                 spacing_after: 0),
+      paragraph_xml(drawing, align: 'center', keep_next: true, border:, spacing_after: 0),
       paragraph([text_run(I18n.t('draft.photo', photographer:), italic: true, size: 12, font: HEADING_FONT)],
                 align: 'left', border:, spacing_after: 120),
     ]
