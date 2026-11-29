@@ -62,8 +62,8 @@ RSpec.describe DraftArticle do
     expect(draft).to be_photos_right
     expect(draft.text_columns).to eq(2)
     text, photo = draft.photos_right_widths
-    expect([text.round(1), photo.round(1)]).to eq([65.6, 40.7])
-    expect((2 * text) + photo + 10).to be_within(0.001).of(182)
+    expect([text.round(1), photo.round(1)]).to eq([66.8, 41.4])
+    expect((2 * text) + photo + 10).to be_within(0.001).of(185)
     expect(draft.blocks.map { Nokogiri::HTML5.fragment(it.html).text }).to eq(%w[Eins Zwei Drei Vier] +
                                                                                ['Erika Mustermann'])
     expect(draft.figures.map { it.path[/bild-\d+/] }).to eq(images.map { "bild-#{it.id}" })

@@ -10,23 +10,27 @@ class DraftDocx
   TEXT_COLOR = '231F20'
   MISSING_COLOR = 'B35C00'
   HEADING_FONT = ArticleText::Docx::HEADING_FONT
-  # A4 in Twips (1/20 pt), Ränder 14 mm wie im PDF
+  # A4 in Twips (1/20 pt)
   PAGE_WIDTH = 11_906
   PAGE_HEIGHT = 16_838
-  MARGIN = 794
+  # seitlich wie im Heft: 10 mm am Bund, 15 mm außen (gespiegelte Ränder, Seite 1 ist eine rechte Seite)
+  MARGIN_INNER = 567
+  MARGIN_OUTER = 850
   # Ränder oben/unten und Zeilenabstand zu 80 % an das gedruckte Heft angeglichen (wie im Entwurf-PDF):
   # 20,4 / 12,4 mm und 4,37 mm (Heft: 22,6 / 12,2 mm und 4,44 mm); Zeilenabstand als Mindestwert, damit Absätze
   # mit Fotos wachsen
   MARGIN_TOP = 1157
   MARGIN_BOTTOM = 703
   LINE_HEIGHT = 248
-  TEXT_WIDTH = PAGE_WIDTH - (2 * MARGIN)
+  TEXT_WIDTH = PAGE_WIDTH - MARGIN_INNER - MARGIN_OUTER
   COLUMN_GAP = 283 # 5 mm
   EMU_PER_TWIP = 635
   TWIPS_PER_MM = 1440 / 25.4
+  # Absatzabstand: eine Leerzeile wie im Heft (DraftRenderer::BASE_GAP)
+  PARAGRAPH_GAP = (DraftRenderer::BASE_GAP * TWIPS_PER_MM).round
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
-  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 242 }.freeze
+  MAX_HEIGHTS = DraftArticle::PHOTO_HEIGHTS
   NAMESPACES = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' \
                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' \
                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' \
@@ -291,7 +295,7 @@ class DraftDocx
   def paragraph(runs, **) = paragraph_xml(runs.join, **)
 
   def paragraph_xml(runs_xml, align: 'both', border: false, border_bottom: false, border_color: GREEN,
-                    keep_next: false, page_break_before: false, spacing_after: 100, tabs: [])
+                    keep_next: false, page_break_before: false, spacing_after: PARAGRAPH_GAP, tabs: [])
     properties = +''
     properties << '<w:keepNext/>' if keep_next
     properties << '<w:pageBreakBefore/>' if page_break_before
@@ -329,7 +333,8 @@ class DraftDocx
     title_page = index.zero? ? '<w:titlePg/>' : ''
     "<w:sectPr>#{header}<w:type w:val=\"#{type}\"/>" \
       "<w:pgSz w:w=\"#{PAGE_WIDTH}\" w:h=\"#{PAGE_HEIGHT}\"/>" \
-      "<w:pgMar w:top=\"#{MARGIN_TOP}\" w:right=\"#{MARGIN}\" w:bottom=\"#{MARGIN_BOTTOM}\" w:left=\"#{MARGIN}\" " \
+      "<w:pgMar w:top=\"#{MARGIN_TOP}\" w:right=\"#{MARGIN_OUTER}\" w:bottom=\"#{MARGIN_BOTTOM}\" " \
+      "w:left=\"#{MARGIN_INNER}\" " \
       'w:header="397" w:footer="397" w:gutter="0"/>' \
       "#{columns_xml(section)}#{title_page}</w:sectPr>"
   end
@@ -364,7 +369,7 @@ class DraftDocx
       <w:docDefaults><w:rPrDefault><w:rPr>
       <w:rFonts w:ascii="#{font}" w:hAnsi="#{font}" w:cs="#{font}"/>
       <w:color w:val="231F20"/><w:sz w:val="#{size}"/><w:szCs w:val="#{size}"/><w:lang w:val="de-DE"/>
-      </w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="100" w:line="#{LINE_HEIGHT}"
+      </w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="#{PARAGRAPH_GAP}" w:line="#{LINE_HEIGHT}"
        w:lineRule="atLeast"/></w:pPr></w:pPrDefault></w:docDefaults>
       <w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/></w:style>
       </w:styles>
@@ -377,7 +382,7 @@ class DraftDocx
     <<~XML.delete("\n")
       <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
       <w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-      <w:defaultTabStop w:val="708"/><w:autoHyphenation/><w:compat><w:doNotExpandShiftReturn/>
+      <w:mirrorMargins/><w:defaultTabStop w:val="708"/><w:autoHyphenation/><w:compat><w:doNotExpandShiftReturn/>
       <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>
       </w:compat>
       </w:settings>

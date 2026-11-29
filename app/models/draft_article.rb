@@ -16,9 +16,11 @@ class DraftArticle
   MAX_LABEL_LENGTH = 80
   # Termine („Sonntag, 27.12.2026“) sind keine Rubriken, auch wenn sie allein und fett in der Zeile stehen
   DATE_PATTERN = /\d{1,2}\.\s?\d{1,2}\.|\b(?:Mon|Diens|Donners|Frei|Sams|Sonn)tag\b|\bMittwoch\b/
-  # Satzspiegel des Entwurfs (A4, 14 mm Ränder) und Spaltenabstand in mm
-  TEXT_WIDTH_MM = 182
+  # Satzbreite des Entwurfs wie im Heft (A4, 10 mm am Bund, 15 mm außen) und Spaltenabstand in mm
+  TEXT_WIDTH_MM = 185
   COLUMN_GAP_MM = 5
+  # maximale Fotohöhe je Größe in mm (Entwurf-PDF und Word-Datei)
+  PHOTO_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 242 }.freeze
   # Fotospalte auf Seite 1 schmaler als die Textspalten: in allen Ausgaben 2024–2026 ca. 42 mm zu 67 mm
   PHOTO_COLUMN_RATIO = 0.62
 

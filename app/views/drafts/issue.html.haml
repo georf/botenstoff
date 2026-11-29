@@ -4,14 +4,17 @@
     %meta{ charset: 'utf-8' }
     %title= t('draft.title', issue: @issue.title)
     :css
-      /* Ränder und Zeilenabstand zu 80 % an das gedruckte Heft angeglichen (gemessen in 03/2026: Fließtext von
-         22,6 bis 284,8 mm, Zeilenabstand 4,44 mm; vorher 14-mm-Ränder und 4,09 mm) */
+      /* Zeilenabstand und Ränder oben/unten zu 80 % an das gedruckte Heft angeglichen (gemessen in 03/2026: Fließtext
+         von 22,6 bis 284,8 mm, Zeilenabstand 4,44 mm; vorher 14-mm-Ränder und 4,09 mm). Seitlich wie im Heft:
+         10 mm am Bund, 15 mm außen (Seite 1 ist eine rechte Seite) */
       @page {
         size: A4;
-        margin: 20.4mm 14mm 12.4mm 14mm;
+        margin: 20.4mm 15mm 12.4mm 10mm;
         @top-left { content: "Unser Dorfbote"; font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
         @top-right { content: "#{[@issue.month_label, 'Seite'].compact.join(' · ')} " counter(page); font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
       }
+      @page :left { margin-left: 15mm; margin-right: 10mm; }
+      @page :right { margin-left: 10mm; margin-right: 15mm; }
       @page :first {
         margin-top: 12.4mm;
         @top-left { content: none; }
@@ -35,7 +38,7 @@
       .columns-2 { columns: 2; }
       .columns-1 { columns: 1; }
       .columns-4 { columns: 4; }
-      .body p { margin: 0 0 1.8mm; orphans: 2; widows: 2; }
+      .body p { margin: 0 0 #{DraftRenderer::BASE_GAP}mm; orphans: 2; widows: 2; }
       .body ul, .body ol { margin: 0 0 2.2mm; padding-left: 4mm; }
       .body .author { text-align: right; }
       .body mark { background: none; color: #007a38; }
@@ -58,6 +61,8 @@
       figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
       /* am Foto einstellbar: weiß auf dunklem Hintergrund, damit der Nachweis auch auf hellen Stellen lesbar ist */
       figure.credit-dark figcaption { background: rgba(0, 0, 0, 0.55); padding: 0.2mm 0.8mm; }
+      /* Anpassung je Seitengruppe */
+      #{@fit_css}
       .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
       .empty-page { margin-top: 100mm; text-align: center; color: #9a9a9a; font: italic 14pt "DejaVu Sans Condensed", sans-serif; }
   %body
@@ -68,47 +73,50 @@
         .line
           %span= t('draft.subtitle')
           %span= [@issue.title, @issue.month_label].compact.join(' | ')
-    - @pages.each do |page|
-      - if page[:empty]
-        .empty-page{ class: page[:number] == 1 ? '' : 'new-page' }= t('draft.empty_page', number: page[:number])
-      - page[:articles].each_with_index do |draft_article, index|
-        - new_page = index.zero? && !page[:continued] && page[:number] > 1
-        %article{ class: ["layout-#{draft_article.layout_style}", ('new-page' if new_page)] }
-          - if draft_article.heading
-            %h2= draft_article.heading
-          -# Leitartikel Seite 1: Text in den linken Spalten, Fotos untereinander in der rechten
-          - if draft_article.photos_right? && draft_article.text?
-            -# Fotospalte schmaler als die Textspalten (DraftArticle::PHOTO_COLUMN_RATIO)
-            - photo_width = draft_article.photos_right_widths.last
-            .photos-right
-              .photo-column{ style: "width: #{photo_width.round(2)}mm" }
-                - draft_article.figures.each do |figure|
-                  %figure{ class: ["size-#{figure.size}", "credit-#{figure.credit_style}"] }
-                    %img{ src: figure.path, alt: '' }
-                    %figcaption= t('draft.photo', photographer: figure.photographer.presence || t('draft.photographer_missing'))
-              .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + DraftArticle::COLUMN_GAP_MM).round(2)}mm" }
-                - draft_article.blocks.each do |block|
-                  != block.author ? block.html.sub('<p>', '<p class="author">') : block.html
-          - elsif draft_article.text?
-            -# Fotos über die ganze Seite unterbrechen die Spalten (column-span kann WeasyPrint nicht)
-            - draft_article.item_groups.each do |group|
-              - if draft_article.label?(group.first)
-                .section-label= group.first.text
-                - next
-              .body{ class: "columns-#{draft_article.page_figure?(group.first) ? 1 : draft_article.columns}" }
-                - group.each do |item|
-                  - if item.is_a?(DraftArticle::Figure)
-                    %figure{ class: ["size-#{item.size}", "credit-#{item.credit_style}"] }
-                      %img{ src: item.path, alt: '' }
-                      %figcaption= t('draft.photo', photographer: item.photographer.presence || t('draft.photographer_missing'))
-                  - elsif item.author
-                    != item.html.sub('<p>', '<p class="author">')
-                  - else
-                    != item.html
-          - else
-            .body
-              .missing= t('draft.text_missing')
-          -# ohne Text belegt ein mehrseitig geplanter Beitrag trotzdem seine Seiten
-          - unless draft_article.text?
-            - (draft_article.article.last_page - draft_article.article.page_from).times do
-              .missing.new-page= t('draft.text_missing_continued', title: draft_article.heading)
+    -# Seitengruppen (DraftRenderer::Group): jede beginnt auf einer neuen Seite; Fotogröße und Absatzabstand werden
+    -# je Gruppe angepasst, damit die Beiträge auf die geplanten Seiten passen (CSS oben)
+    - @groups.each do |page_group|
+      %section.page-group{ id: "gruppe-#{page_group.index}", class: ('new-page' unless page_group.first == 1) }
+        - page_group.pages.each do |page|
+          - if page[:empty]
+            .empty-page= t('draft.empty_page', number: page[:number])
+          - page[:articles].each do |draft_article|
+            %article{ class: "layout-#{draft_article.layout_style}" }
+              - if draft_article.heading
+                %h2= draft_article.heading
+              -# Leitartikel Seite 1: Text in den linken Spalten, Fotos untereinander in der rechten
+              - if draft_article.photos_right? && draft_article.text?
+                -# Fotospalte schmaler als die Textspalten (DraftArticle::PHOTO_COLUMN_RATIO)
+                - photo_width = draft_article.photos_right_widths.last
+                .photos-right
+                  .photo-column{ style: "width: #{photo_width.round(2)}mm" }
+                    - draft_article.figures.each do |figure|
+                      %figure{ class: ["size-#{figure.size}", "credit-#{figure.credit_style}"] }
+                        %img{ src: figure.path, alt: '' }
+                        %figcaption= t('draft.photo', photographer: figure.photographer.presence || t('draft.photographer_missing'))
+                  .body{ class: "columns-#{draft_article.text_columns}", style: "margin-right: #{(photo_width + DraftArticle::COLUMN_GAP_MM).round(2)}mm" }
+                    - draft_article.blocks.each do |block|
+                      != block.author ? block.html.sub('<p>', '<p class="author">') : block.html
+              - elsif draft_article.text?
+                -# Fotos über die ganze Seite unterbrechen die Spalten (column-span kann WeasyPrint nicht)
+                - draft_article.item_groups.each do |group|
+                  - if draft_article.label?(group.first)
+                    .section-label= group.first.text
+                    - next
+                  .body{ class: "columns-#{draft_article.page_figure?(group.first) ? 1 : draft_article.columns}" }
+                    - group.each do |item|
+                      - if item.is_a?(DraftArticle::Figure)
+                        %figure{ class: ["size-#{item.size}", "credit-#{item.credit_style}"] }
+                          %img{ src: item.path, alt: '' }
+                          %figcaption= t('draft.photo', photographer: item.photographer.presence || t('draft.photographer_missing'))
+                      - elsif item.author
+                        != item.html.sub('<p>', '<p class="author">')
+                      - else
+                        != item.html
+              - else
+                .body
+                  .missing= t('draft.text_missing')
+              -# ohne Text belegt ein mehrseitig geplanter Beitrag trotzdem seine Seiten
+              - unless draft_article.text?
+                - (draft_article.article.last_page - draft_article.article.page_from).times do
+                  .missing.new-page= t('draft.text_missing_continued', title: draft_article.heading)

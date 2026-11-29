@@ -47,7 +47,7 @@ RSpec.describe DraftDocx do
     xml = entries(described_class.new(issue).to_s)['word/document.xml']
     expect(xml).to include('<w:br w:type="column"/>', '<w:cols w:num="3" w:space="283" w:equalWidth="0">')
     widths = xml.scan(/<w:col w:w="(\d+)"/).flatten.map(&:to_i)
-    expect(widths).to eq([3722, 3722, 2308])
+    expect(widths).to eq([3787, 3787, 2349])
     expect(widths.sum + (2 * 283)).to eq(DraftDocx::TEXT_WIDTH)
 
     image.article_images.find_by(article: leitartikel).update!(size: :page, paragraph: 1)

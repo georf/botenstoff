@@ -269,6 +269,11 @@ de:
     missing: '%{program} ist nicht installiert.'
     failed: 'Der Entwurf konnte nicht erzeugt werden: %{error}'
     page_count: 'Der Entwurf hat %{count} statt %{expected} Seiten.'
+    fit_photos: 'Seite %{pages}: Fotos auf %{percent} % verkleinert und Absätze enger, damit alles auf die geplanten Seiten passt.'
+    fit_failed:
+      one: 'Seite %{pages}: Passt auch mit kleineren Fotos und engeren Absätzen nicht, 1 Seite zu viel.'
+      other: 'Seite %{pages}: Passt auch mit kleineren Fotos und engeren Absätzen nicht, %{count} Seiten zu viel.'
+    hole: 'Seite %{page}, Spalte %{column}: unten ca. %{cm} cm frei – vermutlich passte das nächste Foto nicht mehr hinein. Foto im Text verschieben oder kleiner machen.'
     no_text: '„%{title}“ hat noch keinen Text.'
     not_found: '„%{title}“ wurde im Entwurf nicht gefunden.'
     wrong_page_too_full: '„%{title}“ beginnt im Entwurf auf Seite %{page} statt auf Seite %{planned}: Die Seiten davor sind zu voll (weniger Text, kleinere Fotos oder mehr Spalten).'

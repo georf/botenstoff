@@ -70,6 +70,35 @@ RSpec.describe DraftRenderer do
     expect(renderer.call.warnings).to be_empty
   end
 
+  it 'groups pages by page breaks and maps fit values to photo size and paragraph gap' do
+    article('Lang', 2, html: '<p>Text</p>', page_to: 3)
+    article('Danach', 3, html: '<p>Text</p>')
+    groups = described_class.new(issue).groups
+    expect(groups.map { [it.first, it.last] }.first(4)).to eq([[1, 1], [2, 3], [4, 4], [5, 5]])
+    expect(groups[1].planned_pages).to eq(2)
+    expect(groups.first).to be_empty
+
+    expect(described_class::Fit.for(0.0)).to have_attributes(photo_scale: 1.0, paragraph_gap: 4.2)
+    expect(described_class::Fit.for(-1.0)).to have_attributes(photo_scale: 0.8, paragraph_gap: 1.0)
+    expect(described_class::Fit.for(1.0)).to have_attributes(photo_scale: 1.0, paragraph_gap: 5.5)
+    css = described_class.new(issue).html(2 => -0.5)
+    expect(css).to include('#gruppe-2 .body figure.size-medium img { max-height: 55.8mm; }',
+                           '#gruppe-2 article:not(.layout-box):not(.layout-list) .body p { margin-bottom: 2.6mm; }')
+  end
+
+  it 'shrinks photos and paragraphs until the page fits and reports holes when it does not' do
+    paragraph = "<p>#{'Ein Absatz über das Dorf und seine Menschen. ' * 6}</p>"
+    fits = article('Passt knapp', 1, html: "<h2>Passt knapp</h2>#{paragraph * 15}")
+    create_list(:image, 3, article: fits)
+    result = described_class.new(issue).call
+    expect(result.warnings).to include(a_string_matching(/\ASeite 1: Fotos auf \d+ % verkleinert/))
+    expect(result.warnings.grep(/Passt auch/)).to be_empty
+
+    fits.article_files.first.update!(content_html: "<h2>Viel zu lang</h2>#{paragraph * 40}")
+    warnings = described_class.new(issue).call.warnings
+    expect(warnings).to include(a_string_matching(/\ASeite 1: Passt auch mit kleineren Fotos/))
+  end
+
   it 'warns when articles do not start on the planned page' do
     article('Kurz', 2, html: '<p>Kurz</p>', page_to: 3)
     article('Rutscht nach vorn', 3, html: '<h2>Rutscht nach vorn</h2><p>Text</p>')
