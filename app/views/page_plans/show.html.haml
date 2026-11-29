@@ -59,6 +59,7 @@
           %th= Article.human_attribute_name(:page_to)
           %th= Article.human_attribute_name(:columns)
           %th= Article.human_attribute_name(:layout_style)
+          %th= Article.human_attribute_name(:tightening)
           %th= Article.human_attribute_name(:short_name)
       %tbody
         - @page_plan.sorted_articles.each do |article|
@@ -78,6 +79,10 @@
               = select_tag "#{name}[layout_style]",
                 options_for_select(Article.layout_styles.keys.map { [t(".layout_styles.#{it}"), it] }, article.layout_style),
                 class: 'form-select', 'aria-label': Article.human_attribute_name(:layout_style)
+            %td
+              = select_tag "#{name}[tightening]",
+                options_for_select(Article::TIGHTENINGS.map { [tightening_label(it), it] }, article.tightening),
+                class: 'form-select', 'aria-label': Article.human_attribute_name(:tightening)
             %td
               = text_field_tag "#{name}[short_name]", article.short_name, placeholder: article.suggested_short_name,
                 maxlength: 40, class: 'form-control', 'aria-label': Article.human_attribute_name(:short_name)

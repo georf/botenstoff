@@ -35,7 +35,7 @@ class DraftLayout::Painter
     Prawn::Text::Formatted::Box.new(
       op.fragments.map { |fragment| { font: op.font, size: op.size }.merge(fragment) },
       document: @pdf, at: [x(op.x), y(op.y)], width: DraftLayout.mm(op.width), height: DraftLayout.mm(op.height),
-      align: op.align, leading: op.leading, overflow: :truncate
+      align: op.align, leading: op.leading, overflow: :truncate, character_spacing: op.character_spacing
     ).render
   end
 

@@ -3,6 +3,8 @@
 class Article < ApplicationRecord
   SHORT_NAME_FORMAT = /\A[[:alnum:]-]+\z/
   COLUMNS = [3, 2, 1, 4].freeze
+  # Text gedrängt: höchstens so viel Prozent engere Laufweite, um Zeilen zu sparen (siehe DraftLayout::Flow)
+  TIGHTENINGS = (0..4).to_a.freeze
   SHORT_NAME_IGNORED_WORDS = %w[der die das ein eine einer unser unsere unseren und mit von zum zur im am an].freeze
 
   # photos_right: Fotos untereinander in der rechten Spalte, Text in den übrigen Spalten (Leitartikel auf Seite 1)
@@ -28,6 +30,7 @@ class Article < ApplicationRecord
   validate { errors.add(:page_to, :before_page_from) if page_from && page_to && page_to < page_from }
   validates :short_name, format: { with: SHORT_NAME_FORMAT }, allow_nil: true
   validates :columns, inclusion: { in: COLUMNS }
+  validates :tightening, inclusion: { in: TIGHTENINGS }
   before_save :place_at_end_of_page, if: :page_from_changed?
 
   schema_validations

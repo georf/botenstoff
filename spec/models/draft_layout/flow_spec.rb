@@ -56,4 +56,20 @@ RSpec.describe DraftLayout::Flow do
     expect(second.y + second.height).to be_within(0.1).of(top + 200)
     expect(texts(result).map(&:y).min).to be > first.y + first.height
   end
+
+  it 'tightens a paragraph only when it saves a line and only up to the allowed amount' do
+    flow = described_class.new(pdf, [], columns: 3)
+    texts = (20..80).map { |words| paragraph(words).with(tightening: 0.04) }
+    saving = texts.find { |item| flow.send(:spacing, item).negative? }
+    expect(saving).to be_present
+    spacing = flow.send(:spacing, saving)
+    expect(flow.send(:lines, saving.fragments, saving, 10_000, spacing))
+      .to eq(flow.send(:lines, saving.fragments, saving, 10_000, 0.0) - 1)
+    expect(spacing).to be >= -0.04 * flow.send(:character_width, saving)
+
+    normal = paragraph(40)
+    expect(flow.send(:spacing, normal)).to eq(0.0)
+    ops = described_class.new(pdf, [saving], columns: 3).call(2, top).ops
+    expect(ops.map(&:character_spacing).uniq).to eq([spacing])
+  end
 end

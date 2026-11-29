@@ -14,6 +14,7 @@ de:
         page_to: bis Seite
         columns: Spalten
         layout_style: Darstellung
+        tightening: Text gedrängt
         short_name: Kurzname für Dateien
         title: Überschrift
       article_image:
@@ -353,13 +354,15 @@ de:
       up: nach oben
       down: nach unten
       assign: Beiträge einplanen
-      assign_hint: Seite (von) ist die Seite, auf der der Beitrag beginnt. „bis Seite“ nur ausfüllen, wenn er auf späteren Seiten weiterläuft. Die Reihenfolge auf einer Seite ändern Sie oben mit den Pfeilen.
+      assign_hint: 'Seite (von) ist die Seite, auf der der Beitrag beginnt. „bis Seite“ nur ausfüllen, wenn er auf späteren Seiten weiterläuft. Die Reihenfolge auf einer Seite ändern Sie oben mit den Pfeilen. „Text gedrängt“: Absätze dürfen im Entwurf so viel enger gesetzt werden, wenn sie dadurch eine Zeile sparen – dann bleibt mehr Platz für die Fotos.'
       layout_styles:
         normal: normal
         box: Kasten
         list: Liste (kompakt)
         photos_right: Fotos rechts (Seite 1)
         sections: Kalender (Rubriken mit Strich)
+      tightening_none: normal
+      tightening_option: 'bis %{percent} %'
       not_planned: '– nicht eingeplant –'
       same_page: '– gleiche Seite –'
       submit: Seitenplan speichern

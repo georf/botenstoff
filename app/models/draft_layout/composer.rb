@@ -28,6 +28,8 @@ class DraftLayout::Composer
     @pdf = pdf
     @issue = issue
     @aspects = {}
+    # Laufweite je Absatz (Text gedrängt), bleibt über die Durchläufe der Anpassung erhalten
+    @spacings = {}
   end
 
   # scale: Faktor für alle Fotos der Gruppe (Anpassung, damit sie auf ihre Seiten passt)
@@ -61,6 +63,7 @@ class DraftLayout::Composer
       page += 1
       y = DraftLayout.top_margin(page)
     end
+    @tightening = draft_article.article.tightening / 100.0
     return box_article(draft_article, page, y) if BOX_LAYOUTS.include?(draft_article.layout_style)
 
     ops = []
@@ -141,7 +144,7 @@ class DraftLayout::Composer
       [width, width / item.aspect]
     end
     photo_height = sizes.sum(&:last) + ([photos.size - 1, 0].max * PHOTO_SPACE_BELOW)
-    text_flow = DraftLayout::Flow.new(@pdf, items, columns:, width: area)
+    text_flow = DraftLayout::Flow.new(@pdf, items, columns:, width: area, spacings: @spacings)
     result = text_flow.call(page, y)
     if result.page == page && result.bottom - y < photo_height * MIN_PHOTO_SCALE
       # Text länger laufen lassen, bis neben die verkleinerten Fotos
@@ -271,7 +274,7 @@ class DraftLayout::Composer
   end
 
   def flow(items, columns, width: TEXT_WIDTH, offset: 0)
-    DraftLayout::Flow.new(@pdf, items, columns:, width:, offset:, scale: @scale)
+    DraftLayout::Flow.new(@pdf, items, columns:, width:, offset:, scale: @scale, spacings: @spacings)
   end
 
   def box_items(draft_article)
@@ -291,7 +294,8 @@ class DraftLayout::Composer
     list = DraftLayout::Text.paragraphs(block.html)
     list.each_with_index.map do |fragments, index|
       DraftLayout::Flow::Paragraph.new(fragments:, align: align || (block.author ? :right : :justify), size:,
-                                       font: 'Serif', gap: index == list.size - 1 ? gap : 0.0)
+                                       font: 'Serif', gap: index == list.size - 1 ? gap : 0.0,
+                                       tightening: block.author ? 0.0 : @tightening)
     end
   end
 

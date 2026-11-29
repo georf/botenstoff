@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.string "short_name", limit: 40
     t.integer "columns", default: 3, null: false
     t.string "layout_style", limit: 20, default: "normal", null: false
+    t.integer "tightening", default: 0, null: false
     t.index ["created_by_id"], name: "index_articles_on_created_by_id"
     t.index ["issue_id"], name: "index_articles_on_issue_id"
   end

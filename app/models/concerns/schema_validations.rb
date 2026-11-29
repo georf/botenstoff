@@ -4,7 +4,7 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 
-# generated from version 20261129140000
+# generated from version 20261129160000
 
 module SchemaValidations
   extend ActiveSupport::Concern
@@ -129,7 +129,7 @@ module SchemaValidations
     end
 
     def dbv_articles_validations(enums: [])
-      belongs_to_presence_validations_for([:columns, :created_by_id, :issue_id])
+      belongs_to_presence_validations_for([:columns, :created_by_id, :issue_id, :tightening])
       validates_with_filter :columns, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:columns)
       validates_with_filter :columns, {presence: {}}
       validates_with_filter :created_at, {date_time_in_db_range: {}}
@@ -144,6 +144,8 @@ module SchemaValidations
       validates_with_filter :page_position, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:page_position)
       validates_with_filter :page_to, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:page_to)
       validates_with_filter :short_name, {length: {allow_nil: true, maximum: 40}}
+      validates_with_filter :tightening, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:tightening)
+      validates_with_filter :tightening, {presence: {}}
       validates_with_filter :title, {length: {allow_nil: true, maximum: 200}}
       validates_with_filter :title, {presence: {}}
       validates_with_filter :updated_at, {date_time_in_db_range: {}}

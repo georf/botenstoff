@@ -9,16 +9,23 @@
 # - Fotos „oben“/„unten“ stehen am Anfang/Ende der Spalte, in der ihr Absatz steht (die Spalte wird dann mit
 #   reserviertem Platz neu gefüllt).
 # - Am Ende wird die kleinste Höhe gesucht, bei der der Rest in die Spalten passt (Spaltenausgleich).
+# - Text gedrängt: Ein Absatz darf bis zu tightening (Anteil der mittleren Buchstabenbreite) enger laufen, aber nur,
+#   wenn er dadurch eine Zeile spart; gesucht wird die kleinste Laufweite in Schritten von TIGHTENING_STEP.
 class DraftLayout::Flow
   include DraftLayout
 
-  # ein Absatz: Textstücke, Ausrichtung, Schrift, Abstand danach
-  Paragraph = Data.define(:fragments, :align, :size, :font, :gap)
+  # ein Absatz: Textstücke, Ausrichtung, Schrift, Abstand danach, erlaubtes Drängen (0.03 = 3 %)
+  Paragraph = Data.define(:fragments, :align, :size, :font, :gap, :tightening) do
+    def initialize(fragments:, align:, size:, font:, gap:, tightening: 0.0) = super
+  end
   # ein Foto; aspect = Breite / Höhe, max_height in mm
   Photo = Data.define(:path, :aspect, :max_height, :credit, :credit_style, :placement)
   # Stand des Flusses: nächstes Element und Rest eines geteilten Absatzes
   State = Data.define(:index, :rest)
-  TextOp = Data.define(:page, :x, :y, :width, :height, :fragments, :align, :size, :font, :leading)
+  TextOp = Data.define(:page, :x, :y, :width, :height, :fragments, :align, :size, :font, :leading,
+                       :character_spacing) do
+    def initialize(character_spacing: 0.0, **) = super
+  end
   ImageOp = Data.define(:page, :x, :y, :width, :height, :path, :credit, :credit_style)
   Hole = Data.define(:page, :column, :height)
   # Ergebnis: Zeichenbefehle, Seite und Unterkante am Ende, Lücken
@@ -26,10 +33,15 @@ class DraftLayout::Flow
   ColumnResult = Data.define(:ops, :state, :bottom, :hole, :reserve)
 
   BALANCE_PRECISION = 0.5
+  TIGHTENING_STEP = 0.005
+  # für die mittlere Buchstabenbreite
+  SAMPLE = 'Die Jugendfeuerwehr nahm vom 6. bis zum 9. August an einem Feuerwehrcamp teil.'
 
-  # items: Paragraph und Photo in Reihenfolge; scale: Fotofaktor der Seitengruppe
-  def initialize(pdf, items, columns:, width: TEXT_WIDTH, offset: 0, scale: 1.0)
+  # items: Paragraph und Photo in Reihenfolge; scale: Fotofaktor der Seitengruppe; spacings: Zwischenspeicher für die
+  # Laufweite je Absatz und Spaltenbreite (über mehrere Durchläufe der Anpassung)
+  def initialize(pdf, items, columns:, width: TEXT_WIDTH, offset: 0, scale: 1.0, spacings: {})
     @pdf = pdf
+    @spacings = spacings
     @items = items
     @columns = columns
     @width = width
@@ -217,12 +229,12 @@ class DraftLayout::Flow
     height = lines_height(item, box_lines)
     leftover = box_lines < total ? leftover(fragments, item, height) : []
     op = TextOp.new(page:, x:, y:, width: @column_width, height: height + 0.01, fragments:, align: item.align,
-                    size: item.size, font: item.font, leading: leading(item))
+                    size: item.size, font: item.font, leading: leading(item), character_spacing: spacing(item))
     { op:, height:, leftover: }
   end
 
-  def lines(fragments, item, height)
-    box = text_box(fragments, item, height)
+  def lines(fragments, item, height, character_spacing = spacing(item))
+    box = text_box(fragments, item, height, character_spacing)
     box.render(dry_run: true)
     return 0 if box.height.zero?
 
@@ -235,12 +247,37 @@ class DraftLayout::Flow
 
   def lines_height(item, count) = (count * pitch(item)) - (leading(item) / MM)
 
-  def text_box(fragments, item, height)
+  def text_box(fragments, item, height, character_spacing = spacing(item))
     Prawn::Text::Formatted::Box.new(
       fragments.map { |fragment| { font: item.font, size: item.size }.merge(fragment) },
       document: @pdf, at: [0, DraftLayout.mm(PAGE_HEIGHT)], width: DraftLayout.mm(@column_width),
-      height: DraftLayout.mm([height, 0].max), align: item.align, leading: leading(item), overflow: :truncate
+      height: DraftLayout.mm([height, 0].max), align: item.align, leading: leading(item), overflow: :truncate,
+      character_spacing:
     )
+  end
+
+  # Laufweite (pt, negativ) für den Absatz: die kleinste, mit der er eine Zeile weniger braucht, höchstens
+  # item.tightening der mittleren Buchstabenbreite; 0, wenn es keine Zeile spart
+  def spacing(item)
+    return 0.0 if item.tightening.to_f <= 0
+
+    @spacings[[item, @column_width]] ||= begin
+      normal = lines(item.fragments, item, 10_000, 0.0)
+      steps = (item.tightening / TIGHTENING_STEP).round
+      step = (1..steps).find { |count| lines(item.fragments, item, 10_000, tightened(item, count)) < normal }
+      step ? tightened(item, step) : 0.0
+    end
+  end
+
+  def tightened(item, steps) = -steps * TIGHTENING_STEP * character_width(item)
+
+  def character_width(item)
+    @character_widths ||= {}
+    @character_widths[[item.font, item.size]] ||= begin
+      width = nil
+      @pdf.font(item.font, size: item.size) { width = @pdf.width_of(SAMPLE) / SAMPLE.length }
+      width
+    end
   end
 
   def pitch(item) = DraftLayout.pitch(item.size)

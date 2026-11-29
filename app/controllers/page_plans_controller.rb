@@ -31,7 +31,7 @@ class PagePlansController < ApplicationController
   def plan_params
     articles = params.fetch(:articles, {})
     articles.permit(articles.keys.index_with do
-      %i[page_from page_to short_name columns layout_style]
+      %i[page_from page_to short_name columns layout_style tightening]
     end).to_h.transform_values do |attributes|
       attributes.transform_values(&:presence)
     end
