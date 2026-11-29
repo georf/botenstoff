@@ -40,6 +40,7 @@ RSpec.describe DraftArticle do
     article.article_images.find_by(image: images[0]).update!(size: :small)
     figures = described_class.new(article.reload, image_paths: paths).items.grep(DraftArticle::Figure)
     expect(figures.map(&:size)).to eq(%w[small medium])
+    expect(figures.map(&:credit_style)).to eq(%w[white white])
     expect(figures.map(&:photographer)).to eq(['Erika Mustermann'] * 2)
   end
 

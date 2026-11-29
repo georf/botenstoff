@@ -215,6 +215,10 @@ de:
         medium: mittel
         large: groß
         page: ganze Seite
+      credit_style: 'Fotonachweis im Bild:'
+      credit_styles:
+        white: weiße Schrift (Standard)
+        dark: weiß auf dunklem Hintergrund (für helle Fotos)
       remove_confirm: Das Bild wird nur aus diesem Artikel entfernt, in seinem eigenen Artikel bleibt es. Fortfahren?
       open: Bild ansehen
       meta:
@@ -247,7 +251,7 @@ de:
       done: Das Bild wurde gelöscht.
   article_images:
     update:
-      done: Position und Größe des Bildes wurden gespeichert. Sie wirken beim nächsten Entwurf.
+      done: Position, Größe und Fotonachweis des Bildes wurden gespeichert. Sie wirken beim nächsten Entwurf.
     create:
       done: Das Bild wird jetzt auch in diesem Artikel verwendet.
     destroy:

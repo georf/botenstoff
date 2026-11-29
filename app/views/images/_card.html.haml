@@ -32,8 +32,11 @@
         = f.label :paragraph, t('images.card.position'), class: 'form-label mb-1'
         = f.select :paragraph, image_position_options(@paragraph_options), {}, class: 'form-select mb-2'
         = f.label :size, t('images.card.size'), class: 'form-label mb-1'
+        = f.select :size, ArticleImage.sizes.keys.map { [t("images.card.sizes.#{it}"), it] }, {}, class: 'form-select mb-2'
+        = f.label :credit_style, t('images.card.credit_style'), class: 'form-label mb-1'
         .d-flex.gap-2
-          = f.select :size, ArticleImage.sizes.keys.map { [t("images.card.sizes.#{it}"), it] }, {}, class: 'form-select'
+          = f.select :credit_style, ArticleImage.credit_styles.keys.map { [t("images.card.credit_styles.#{it}"), it] }, {},
+            class: 'form-select'
           = f.submit t('images.card.position_save'), class: 'btn btn-outline-primary'
     .d-flex.flex-wrap.gap-2.mt-2
       = link_to t('images.card.open'), image_path(image), class: 'btn btn-outline-primary'

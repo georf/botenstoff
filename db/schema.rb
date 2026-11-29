@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_140000) do
     t.datetime "updated_at", null: false
     t.integer "paragraph"
     t.string "size", limit: 20, default: "medium", null: false
+    t.string "credit_style", limit: 20, default: "white", null: false
     t.index ["article_id", "image_id"], name: "index_article_images_on_article_id_and_image_id", unique: true
     t.index ["article_id"], name: "index_article_images_on_article_id"
     t.index ["image_id"], name: "index_article_images_on_image_id"

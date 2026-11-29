@@ -4,7 +4,7 @@
 # Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz, markierter Text (mark) grün; Unterschrift
 # (kurze, kursive Absätze am Ende, siehe ArticleText.signature_size) rechtsbündig; Foto-Platzhalter für die
 # Druckerei am Ende.
-#   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam' }]
+#   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam', credit_dark: false }]
 #   ArticleText::Docx.new(html, photos:).to_s # => Binärdaten der docx
 class ArticleText::Docx
   HEADING_COLOR = '538135'
@@ -122,11 +122,13 @@ class ArticleText::Docx
   def placeholder_paragraphs
     @photos.map do |photo|
       photographer = photo[:photographer].presence || 'FOTOGRAF FEHLT'
+      # helle Fotos: Nachweis weiß auf dunklem Hintergrund (im Entwurf am Foto eingestellt)
+      note = "bitte auf dem Foto #{'auf dunklem Hintergrund ' if photo[:credit_dark]}notieren: "
       runs = [
         Run.text('[hier bitte folgendes Foto einfügen (Position siehe Entwurf):', bold: true, size: PLACEHOLDER_SIZE),
         Run.line_break,
         Run.text("„#{File.basename(photo[:filename], '.*')}“ ", bold: true, size: PLACEHOLDER_SIZE),
-        Run.text('bitte auf dem Foto notieren: ', bold: true, color: PLACEHOLDER_COLOR, size: PLACEHOLDER_SIZE),
+        Run.text(note, bold: true, color: PLACEHOLDER_COLOR, size: PLACEHOLDER_SIZE),
         Run.text("Foto: #{photographer}", bold: true, italic: true, color: PLACEHOLDER_COLOR, size: PLACEHOLDER_SIZE),
         Run.text(']', bold: true, size: PLACEHOLDER_SIZE),
       ]

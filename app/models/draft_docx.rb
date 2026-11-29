@@ -14,18 +14,19 @@ class DraftDocx
   PAGE_WIDTH = 11_906
   PAGE_HEIGHT = 16_838
   MARGIN = 794
-  # oben und unten wie im gedruckten Heft (Fließtext von 22,6 bis 284,8 mm)
-  MARGIN_TOP = 1247
-  MARGIN_BOTTOM = 680
-  # Zeilenabstand 4,44 mm wie im Heft (mindestens, damit Absätze mit Fotos wachsen)
-  LINE_HEIGHT = 252
+  # Ränder oben/unten und Zeilenabstand zu 80 % an das gedruckte Heft angeglichen (wie im Entwurf-PDF):
+  # 20,4 / 12,4 mm und 4,37 mm (Heft: 22,6 / 12,2 mm und 4,44 mm); Zeilenabstand als Mindestwert, damit Absätze
+  # mit Fotos wachsen
+  MARGIN_TOP = 1157
+  MARGIN_BOTTOM = 703
+  LINE_HEIGHT = 248
   TEXT_WIDTH = PAGE_WIDTH - (2 * MARGIN)
   COLUMN_GAP = 283 # 5 mm
   EMU_PER_TWIP = 635
   TWIPS_PER_MM = 1440 / 25.4
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
-  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 240 }.freeze
+  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 242 }.freeze
   NAMESPACES = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' \
                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' \
                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' \

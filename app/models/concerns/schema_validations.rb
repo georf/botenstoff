@@ -4,7 +4,7 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 
-# generated from version 20261123140000
+# generated from version 20261129120000
 
 module SchemaValidations
   extend ActiveSupport::Concern
@@ -113,6 +113,8 @@ module SchemaValidations
       validates_with_filter :article_id, {presence: {}}
       validates_with_filter :created_at, {date_time_in_db_range: {}}
       validates_with_filter :created_at, {presence: {}}
+      validates_with_filter :credit_style, {length: {allow_nil: true, maximum: 20}}
+      validates_with_filter :credit_style, {presence: {}}
       validates_with_filter :image_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:image_id)
       validates_with_filter :image_id, {presence: {}}
       validates_with_filter :paragraph, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:paragraph)

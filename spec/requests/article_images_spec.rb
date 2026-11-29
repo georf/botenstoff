@@ -44,7 +44,11 @@ RSpec.describe 'Article images' do
     expect(response).to redirect_to(article_path(article, anchor: "bild-#{usage.id}"))
     expect(usage.reload.paragraph).to eq(2)
     patch article_image_path(usage), params: { article_image: { paragraph: '', size: 'large' } }
-    expect(usage.reload).to have_attributes(paragraph: nil, size: 'large')
+    expect(usage.reload).to have_attributes(paragraph: nil, size: 'large', credit_style: 'white')
+    get article_path(article)
+    expect(response.body).to include('Fotonachweis im Bild:', 'weiß auf dunklem Hintergrund (für helle Fotos)')
+    patch article_image_path(usage), params: { article_image: { credit_style: 'dark' } }
+    expect(usage.reload).to have_attributes(size: 'large', credit_style: 'dark')
   end
 
   it 'changes the order' do

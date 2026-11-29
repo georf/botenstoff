@@ -60,6 +60,12 @@ RSpec.describe ArticleText::Docx do
     end
   end
 
+  it 'asks for a dark background behind the photo credit' do
+    photos = [{ filename: 'Seite16_Beitrag1_F1_Collage.jpg', photographer: 'Archiv', credit_dark: true }]
+    expect(described_class.new('<p>Text</p>', photos:).paragraphs.last.runs.map(&:text).join)
+      .to include('bitte auf dem Foto auf dunklem Hintergrund notieren: Foto: Archiv')
+  end
+
   it 'aligns signatures with several lines or after a line break right' do
     paragraphs = described_class.new('<p>Text</p><p><em>Ihr Bürgermeister</em></p><p><em>Hans-Peter Stuhr</em></p>')
                                 .paragraphs

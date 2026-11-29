@@ -5,6 +5,8 @@
 class ArticleImage < ApplicationRecord
   # page: über alle Spalten, so groß wie die Seite unter der Überschrift (z. B. Collage auf der letzten Seite)
   enum :size, { small: 'small', medium: 'medium', large: 'large', page: 'page' }, prefix: :size, validate: true
+  # Fotonachweis im Bild: weiße Schrift (Standard) oder weiß auf dunklem Hintergrund (für helle Stellen im Foto)
+  enum :credit_style, { white: 'white', dark: 'dark' }, prefix: :credit, validate: true
 
   belongs_to :article, touch: true
   belongs_to :image

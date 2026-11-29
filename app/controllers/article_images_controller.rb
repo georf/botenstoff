@@ -17,10 +17,12 @@ class ArticleImagesController < ApplicationController
     end
   end
 
-  # Position im Text und Größe für den Entwurf (Position leer = automatisch)
+  # Position im Text, Größe und Fotonachweis für den Entwurf (Position leer = automatisch)
   def update
     @article_image.update!(paragraph: params.dig(:article_image, :paragraph).presence,
-                           size: params.dig(:article_image, :size).presence || @article_image.size)
+                           size: params.dig(:article_image, :size).presence || @article_image.size,
+                           credit_style: params.dig(:article_image, :credit_style).presence ||
+                                         @article_image.credit_style)
     redirect_to article_path(@article_image.article, anchor: "bild-#{@article_image.id}"), notice: t('.done')
   end
 

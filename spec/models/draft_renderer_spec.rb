@@ -52,10 +52,10 @@ RSpec.describe DraftRenderer do
 
   it 'interrupts the columns for photos over the whole page' do
     collage = article('Highlights', 1, html: '<h2>Highlights</h2><p>Vorher</p><p>Nachher</p>')
-    create(:image, article: collage).article_images.sole.update!(size: :page, paragraph: 1)
+    create(:image, article: collage).article_images.sole.update!(size: :page, paragraph: 1, credit_style: :dark)
     html = Nokogiri::HTML5(described_class.new(issue).html)
     expect(html.css('article .body').pluck('class')).to eq(['body columns-3', 'body columns-1', 'body columns-3'])
-    expect(html.css('article .body')[1].at_css('figure')['class']).to eq('size-page')
+    expect(html.css('article .body')[1].at_css('figure')['class']).to eq('size-page credit-dark')
   end
 
   it 'draws calendar sections with a line and finds headless calendar articles' do
