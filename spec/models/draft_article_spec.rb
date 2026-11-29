@@ -70,6 +70,24 @@ RSpec.describe DraftArticle do
     expect(described_class.new(article.reload).text_columns).to eq(1)
   end
 
+  it 'finds the sections of a calendar and has no heading without one in the text' do
+    calendar = create(:article, title: 'Kalender Feuerwehr', layout_style: 'sections')
+    html = '<p><strong>Freiwillige Feuerwehr</strong></p>' \
+           '<p><strong>Samstag, 09.01.2027<br><mark>Winterfeuer</mark></strong></p>' \
+           '<p><strong>Sonntag, 27.12.2026</strong></p><p>Text</p><p><strong>Dorfleben 2.0</strong></p><p>Mehr</p>'
+    create(:article_file, article: calendar, content_html: html)
+    draft = described_class.new(calendar.reload)
+    expect(draft.heading).to be_nil
+    expect(draft.anchor_text).to eq('Freiwillige Feuerwehr')
+    expect(draft.items.select(&:label).map(&:text)).to eq(['Freiwillige Feuerwehr', 'Dorfleben 2.0'])
+    expect(draft.item_groups.map(&:size)).to eq([1, 3, 1, 1])
+
+    calendar.update!(layout_style: 'normal')
+    draft = described_class.new(calendar.reload)
+    expect(draft.heading).to eq('Kalender Feuerwehr')
+    expect(draft.items.select(&:label)).to be_empty
+  end
+
   it 'falls back to the title without text' do
     other = create(:article, title: 'Ohne Text')
     draft = described_class.new(other, image_paths: {})

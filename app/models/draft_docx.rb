@@ -7,6 +7,7 @@
 #   DraftDocx.new(issue).to_s # => Binärdaten der docx
 class DraftDocx
   GREEN = '007A38'
+  TEXT_COLOR = '231F20'
   MISSING_COLOR = 'B35C00'
   HEADING_FONT = ArticleText::Docx::HEADING_FONT
   # A4 in Twips (1/20 pt), Ränder 14 mm wie im PDF
@@ -114,28 +115,45 @@ class DraftDocx
     border = draft_article.layout_style == 'box'
     widths = photos_right_widths(draft_article) if photos_right?(draft_article)
     columns = widths&.size || draft_article.columns
-    heading = Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1, new_page:)
-    return [heading, *page_figure_sections(draft_article, columns, border:)] if page_figures?(draft_article)
-
-    body = body_paragraphs(draft_article, box:, border:)
-    [heading, Section.new(paragraphs: body, columns:, new_page: false, widths:)]
+    sections = if full_width_items?(draft_article)
+                 full_width_sections(draft_article, columns, box:, border:)
+               else
+                 body = body_paragraphs(draft_article, box:, border:)
+                 [Section.new(paragraphs: body, columns:, new_page: false, widths:)]
+               end
+    if draft_article.heading
+      sections.unshift(Section.new(paragraphs: [heading_paragraph(draft_article.heading, box:, border:)], columns: 1,
+                                   new_page: false))
+    end
+    # ohne Überschrift (Kalender-Rubrik) beginnt der erste Textabschnitt die neue Seite
+    sections[0] = sections.first.with(new_page:)
+    sections
   end
 
-  def page_figures?(draft_article)
-    draft_article.text? && !photos_right?(draft_article) && draft_article.items.any? { draft_article.page_figure?(it) }
+  def full_width_items?(draft_article)
+    draft_article.text? && !photos_right?(draft_article) && draft_article.items.any? { draft_article.full_width?(it) }
   end
 
-  # Fotos über die ganze Seite stehen in einem eigenen einspaltigen Abschnitt, der Text davor und danach in Spalten
-  def page_figure_sections(draft_article, columns, border:)
-    box = %w[box list].include?(draft_article.layout_style)
+  # Fotos über die ganze Seite und Kalender-Rubriken stehen in einem eigenen einspaltigen Abschnitt, der Text davor
+  # und danach in Spalten
+  def full_width_sections(draft_article, columns, box:, border:)
     draft_article.item_groups.map do |group|
-      if draft_article.page_figure?(group.first)
+      if draft_article.label?(group.first)
+        Section.new(paragraphs: label_paragraphs(group.first.text), columns: 1, new_page: false)
+      elsif draft_article.page_figure?(group.first)
         Section.new(paragraphs: figure_paragraphs(group.first, TEXT_WIDTH, border:), columns: 1, new_page: false)
       else
         Section.new(paragraphs: items_paragraphs(group, draft_article.columns, box:, border:), columns:,
                     new_page: false)
       end
     end
+  end
+
+  # Rubrik im Veranstaltungskalender: fett mit Strich darunter über die ganze Breite
+  def label_paragraphs(text)
+    [paragraph([text_run(text, bold: true, font: HEADING_FONT)], align: 'left', border_bottom: true,
+                                                                 border_color: TEXT_COLOR, keep_next: true,
+                                                                 spacing_after: 120)]
   end
 
   def heading_paragraph(text, box:, border:)
@@ -266,12 +284,12 @@ class DraftDocx
 
   def paragraph(runs, **) = paragraph_xml(runs.join, **)
 
-  def paragraph_xml(runs_xml, align: 'both', border: false, border_bottom: false, keep_next: false,
-                    page_break_before: false, spacing_after: 100, tabs: [])
+  def paragraph_xml(runs_xml, align: 'both', border: false, border_bottom: false, border_color: GREEN,
+                    keep_next: false, page_break_before: false, spacing_after: 100, tabs: [])
     properties = +''
     properties << '<w:keepNext/>' if keep_next
     properties << '<w:pageBreakBefore/>' if page_break_before
-    properties << border_xml(all: border) if border || border_bottom
+    properties << border_xml(all: border, color: border_color) if border || border_bottom
     properties << "<w:tabs>#{tabs.map { |pos| %(<w:tab w:val="right" w:pos="#{pos}"/>) }.join}</w:tabs>" if tabs.any?
     properties << %(<w:spacing w:after="#{spacing_after}"/>)
     properties << %(<w:jc w:val="#{align}"/>)
@@ -279,9 +297,9 @@ class DraftDocx
   end
 
   # Rahmen für Kästen (aufeinanderfolgende Absätze mit gleichem Rahmen fasst Word zu einem Kasten zusammen)
-  def border_xml(all:)
+  def border_xml(all:, color: GREEN)
     sides = all ? %w[top left bottom right] : %w[bottom]
-    lines = sides.map { |side| %(<w:#{side} w:val="single" w:sz="8" w:space="4" w:color="#{GREEN}"/>) }
+    lines = sides.map { |side| %(<w:#{side} w:val="single" w:sz="8" w:space="4" w:color="#{color}"/>) }
     "<w:pBdr>#{lines.join}</w:pBdr>"
   end
 

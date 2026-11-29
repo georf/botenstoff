@@ -58,6 +58,18 @@ RSpec.describe DraftRenderer do
     expect(html.css('article .body')[1].at_css('figure')['class']).to eq('size-page')
   end
 
+  it 'draws calendar sections with a line and finds headless calendar articles' do
+    article('Kalender', 1, html: '<h2>Veranstaltungskalender</h2><p><strong>Kulturverein</strong></p><p>Konzert</p>')
+      .update!(layout_style: 'sections')
+    article('Kalender Feuerwehr', 1, html: '<p><strong>Freiwillige Feuerwehr</strong></p><p>Osterfeuer</p>')
+      .update!(layout_style: 'sections')
+    renderer = described_class.new(issue)
+    html = Nokogiri::HTML5(renderer.html)
+    expect(html.css('.section-label').map(&:text)).to eq(['Kulturverein', 'Freiwillige Feuerwehr'])
+    expect(html.css('article h2').map(&:text)).to eq(['Veranstaltungskalender'])
+    expect(renderer.call.warnings).to be_empty
+  end
+
   it 'warns when articles do not start on the planned page' do
     article('Kurz', 2, html: '<p>Kurz</p>', page_to: 3)
     article('Rutscht nach vorn', 3, html: '<h2>Rutscht nach vorn</h2><p>Text</p>')

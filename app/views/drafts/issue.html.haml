@@ -49,6 +49,8 @@
       figure.size-large img { max-height: 95mm; }
       /* ganze Seite: über alle Spalten, Seite (269 mm) abzüglich Überschrift */
       figure.size-page { margin: 0 auto 3mm; }
+      /* Rubrik im Veranstaltungskalender: fett, Strich über die ganze Breite */
+      .section-label { font: bold 9.5pt "DejaVu Sans Condensed", sans-serif; border-bottom: 0.3mm solid #231f20; padding-bottom: 1mm; margin: 2mm 0 2.5mm; break-after: avoid; }
       figure.size-page img { max-height: 248mm; }
       figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
       .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
@@ -67,7 +69,8 @@
       - page[:articles].each_with_index do |draft_article, index|
         - new_page = index.zero? && !page[:continued] && page[:number] > 1
         %article{ class: ["layout-#{draft_article.layout_style}", ('new-page' if new_page)] }
-          %h2= draft_article.heading
+          - if draft_article.heading
+            %h2= draft_article.heading
           -# Leitartikel Seite 1: Text in den linken Spalten, Fotos untereinander in der rechten
           - if draft_article.photos_right? && draft_article.text?
             -# Fotospalte schmaler als die Textspalten (DraftArticle::PHOTO_COLUMN_RATIO)
@@ -84,6 +87,9 @@
           - elsif draft_article.text?
             -# Fotos über die ganze Seite unterbrechen die Spalten (column-span kann WeasyPrint nicht)
             - draft_article.item_groups.each do |group|
+              - if draft_article.label?(group.first)
+                .section-label= group.first.text
+                - next
               .body{ class: "columns-#{draft_article.page_figure?(group.first) ? 1 : draft_article.columns}" }
                 - group.each do |item|
                   - if item.is_a?(DraftArticle::Figure)

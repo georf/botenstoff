@@ -55,6 +55,12 @@ RSpec.describe DraftDocx do
     sections = described_class.new(issue.reload).sections
     expect(sections[1..4].map { [it.columns, it.paragraphs.size] }).to eq([[1, 1], [3, 1], [1, 2], [3, 2]])
 
+    kalender.update!(layout_style: 'sections')
+    kalender.article_files.first.update!(content_html: '<p><strong>Kulturverein</strong></p><p>Konzert</p>')
+    xml = entries(described_class.new(issue.reload).to_s)['word/document.xml']
+    expect(xml).to include('<w:bottom w:val="single" w:sz="8" w:space="4" w:color="231F20"/>')
+    expect(xml).not_to include('>Kalender<')
+
     Tempfile.create(%w[entwurf .docx]) do |file|
       file.binmode
       file.write(data)

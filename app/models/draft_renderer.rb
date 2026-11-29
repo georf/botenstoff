@@ -103,7 +103,7 @@ class DraftRenderer
     draft_articles.each_value do |draft_article|
       article = draft_article.article
       @warnings.push(I18n.t('draft.no_text', title: article.title)) unless draft_article.text?
-      needle = normalize(draft_article.heading).first(MATCH_LENGTH)
+      needle = normalize(draft_article.anchor_text).first(MATCH_LENGTH)
       page = found_page(needle, page_texts, occurrence: seen[needle])
       seen[needle] += 1
       next @warnings.push(I18n.t('draft.not_found', title: article.title)) if page.nil?

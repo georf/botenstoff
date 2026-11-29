@@ -7,7 +7,15 @@ class DraftArticle
     # über alle Spalten und so groß wie die Seite
     def page? = size == 'page'
   end
-  Block = Data.define(:html, :author)
+  # label: Rubrik im Kalender („Kulturverein“), steht über alle Spalten mit Strich darunter
+  Block = Data.define(:html, :author, :label) do
+    def initialize(html:, author:, label: false) = super
+
+    def text = Nokogiri::HTML5.fragment(html).text.squish
+  end
+  MAX_LABEL_LENGTH = 80
+  # Termine („Sonntag, 27.12.2026“) sind keine Rubriken, auch wenn sie allein und fett in der Zeile stehen
+  DATE_PATTERN = /\d{1,2}\.\s?\d{1,2}\.|\b(?:Mon|Diens|Donners|Frei|Sams|Sonn)tag\b|\bMittwoch\b/
   # Satzspiegel des Entwurfs (A4, 14 mm Ränder) und Spaltenabstand in mm
   TEXT_WIDTH_MM = 182
   COLUMN_GAP_MM = 5
@@ -24,7 +32,16 @@ class DraftArticle
 
   def html = article.latest_article_file&.content_html
 
-  def heading = ArticleText.heading(html) || article.title
+  # Überschrift aus dem Text, sonst der Titel des Artikels. Im Kalender ohne eigene Überschrift keine (der Artikel
+  # ist dann nur eine weitere Rubrik unter der Überschrift des Kalenders).
+  def heading
+    ArticleText.heading(html) || (article.title unless sections? && text?)
+  end
+
+  # Text, an dem der Beitrag im fertigen PDF wiedergefunden wird (Seitenprüfung)
+  def anchor_text = heading || text_blocks.first&.text || article.title
+
+  def sections? = article.layout_sections?
 
   delegate :columns, :layout_style, to: :article
 
@@ -49,13 +66,17 @@ class DraftArticle
     article.article_images.select { |usage| @image_paths.key?(usage.image_id) }.map { |usage| figure(usage) }
   end
 
-  # items in Gruppen für die Spalten: Fotos über die ganze Seite stehen allein, der Text davor und danach läuft
-  # jeweils in eigenen Spalten
+  # items in Gruppen für die Spalten: Fotos über die ganze Seite und Rubriken stehen allein, der Text davor und
+  # danach läuft jeweils in eigenen Spalten
   def item_groups
-    items.slice_when { |before, after| page_figure?(before) || page_figure?(after) }.to_a
+    items.slice_when { |before, after| full_width?(before) || full_width?(after) }.to_a
   end
 
   def page_figure?(item) = item.is_a?(Figure) && item.page?
+
+  def label?(item) = item.is_a?(Block) && item.label
+
+  def full_width?(item) = page_figure?(item) || label?(item)
 
   # Fließtext und Fotos in Reihenfolge: Block oder Figure
   def items
@@ -74,8 +95,16 @@ class DraftArticle
     nodes = ArticleText.body_blocks(html)
     first_author = nodes.size - ArticleText.signature_size(nodes)
     nodes.each_with_index.map do |node, index|
-      Block.new(html: node.to_html, author: index >= first_author)
+      Block.new(html: node.to_html, author: index >= first_author, label: sections? && label_node?(node))
     end
+  end
+
+  # Rubrik: kurzer Absatz, ganz fett, ohne Zeilenumbruch, ohne grüne Stellen und ohne Datum (Termine)
+  def label_node?(node)
+    text = node.text.squish
+    bold = node.css('strong, b').map { |strong| strong.text.squish }.join(' ').squish
+    node.name == 'p' && text.present? && text.length <= MAX_LABEL_LENGTH && text == bold &&
+      node.css('br, mark').empty? && !text.match?(DATE_PATTERN)
   end
 
   # { Absatznummer (0 = vor dem ersten Absatz) => [Figure, …] }

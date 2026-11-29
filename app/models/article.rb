@@ -6,7 +6,9 @@ class Article < ApplicationRecord
   SHORT_NAME_IGNORED_WORDS = %w[der die das ein eine einer unser unsere unseren und mit von zum zur im am an].freeze
 
   # photos_right: Fotos untereinander in der rechten Spalte, Text in den übrigen Spalten (Leitartikel auf Seite 1)
-  enum :layout_style, { normal: 'normal', box: 'box', list: 'list', photos_right: 'photos_right' },
+  # sections: Veranstaltungskalender, kurze ganz fette Absätze sind Rubriken mit Strich über die ganze Breite
+  enum :layout_style,
+       { normal: 'normal', box: 'box', list: 'list', photos_right: 'photos_right', sections: 'sections' },
        prefix: :layout, validate: true
 
   belongs_to :issue
