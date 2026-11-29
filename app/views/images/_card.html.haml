@@ -31,6 +31,9 @@
       = form_with model: article_image, class: 'mt-2' do |f|
         = f.label :paragraph, t('images.card.position'), class: 'form-label mb-1'
         = f.select :paragraph, image_position_options(@paragraph_options), {}, class: 'form-select mb-2'
+        = f.label :placement, t('images.card.placement'), class: 'form-label mb-1'
+        = f.select :placement, ArticleImage.placements.keys.map { [t("images.card.placements.#{it}"), it] }, {},
+          class: 'form-select mb-2'
         = f.label :size, t('images.card.size'), class: 'form-label mb-1'
         = f.select :size, ArticleImage.sizes.keys.map { [t("images.card.sizes.#{it}"), it] }, {}, class: 'form-select mb-2'
         = f.label :credit_style, t('images.card.credit_style'), class: 'form-label mb-1'

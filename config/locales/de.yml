@@ -215,6 +215,11 @@ de:
         medium: mittel
         large: groß
         page: ganze Seite
+      placement: 'Platzierung:'
+      placements:
+        here: genau nach diesem Absatz
+        top: oben in der Spalte dieses Absatzes
+        bottom: unten in der Spalte dieses Absatzes
       credit_style: 'Fotonachweis im Bild:'
       credit_styles:
         white: weiße Schrift (Standard)
@@ -251,7 +256,7 @@ de:
       done: Das Bild wurde gelöscht.
   article_images:
     update:
-      done: Position, Größe und Fotonachweis des Bildes wurden gespeichert. Sie wirken beim nächsten Entwurf.
+      done: Position, Platzierung, Größe und Fotonachweis des Bildes wurden gespeichert. Sie wirken beim nächsten Entwurf.
     create:
       done: Das Bild wird jetzt auch in diesem Artikel verwendet.
     destroy:
@@ -265,14 +270,14 @@ de:
     text_missing: Text fehlt noch
     text_missing_continued: 'Fortsetzung „%{title}“ – Text fehlt noch'
     image_failed: 'Ein Bild aus „%{article}“ konnte nicht verwendet werden: %{error}'
-    timeout: Das Erzeugen hat zu lange gedauert.
-    missing: '%{program} ist nicht installiert.'
+    fonts_missing: 'Schriften fehlen (Pakete fonts-dejavu-core und fonts-dejavu-extra): %{files}'
+    layout_stuck: 'Auf Seite %{page} passt nichts (Foto oder Kasten größer als die Seite?).'
     failed: 'Der Entwurf konnte nicht erzeugt werden: %{error}'
     page_count: 'Der Entwurf hat %{count} statt %{expected} Seiten.'
-    fit_photos: 'Seite %{pages}: Fotos auf %{percent} % verkleinert und Absätze enger, damit alles auf die geplanten Seiten passt.'
+    fit_photos: 'Seite %{pages}: Fotos auf %{percent} % verkleinert, damit alles auf die geplanten Seiten passt.'
     fit_failed:
-      one: 'Seite %{pages}: Passt auch mit kleineren Fotos und engeren Absätzen nicht, 1 Seite zu viel.'
-      other: 'Seite %{pages}: Passt auch mit kleineren Fotos und engeren Absätzen nicht, %{count} Seiten zu viel.'
+      one: 'Seite %{pages}: Passt auch mit kleineren Fotos nicht, 1 Seite zu viel.'
+      other: 'Seite %{pages}: Passt auch mit kleineren Fotos nicht, %{count} Seiten zu viel.'
     hole: 'Seite %{page}, Spalte %{column}: unten ca. %{cm} cm frei – vermutlich passte das nächste Foto nicht mehr hinein. Foto im Text verschieben oder kleiner machen.'
     no_text: '„%{title}“ hat noch keinen Text.'
     not_found: '„%{title}“ wurde im Entwurf nicht gefunden.'

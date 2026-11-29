@@ -7,6 +7,8 @@ class ArticleImage < ApplicationRecord
   enum :size, { small: 'small', medium: 'medium', large: 'large', page: 'page' }, prefix: :size, validate: true
   # Fotonachweis im Bild: weiße Schrift (Standard) oder weiß auf dunklem Hintergrund (für helle Stellen im Foto)
   enum :credit_style, { white: 'white', dark: 'dark' }, prefix: :credit, validate: true
+  # Platzierung im Entwurf: genau nach dem Absatz (paragraph) oder am Anfang/Ende der Spalte, in der er steht
+  enum :placement, { here: 'here', top: 'top', bottom: 'bottom' }, prefix: :placement, validate: true
 
   belongs_to :article, touch: true
   belongs_to :image

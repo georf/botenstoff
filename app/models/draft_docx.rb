@@ -26,8 +26,8 @@ class DraftDocx
   COLUMN_GAP = 283 # 5 mm
   EMU_PER_TWIP = 635
   TWIPS_PER_MM = 1440 / 25.4
-  # Absatzabstand: eine Leerzeile wie im Heft (DraftRenderer::BASE_GAP)
-  PARAGRAPH_GAP = (DraftRenderer::BASE_GAP * TWIPS_PER_MM).round
+  # Absatzabstand: eine Leerzeile wie im Heft (wie im Entwurf-PDF)
+  PARAGRAPH_GAP = (DraftLayout::PARAGRAPH_GAP * TWIPS_PER_MM).round
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
   MAX_HEIGHTS = DraftArticle::PHOTO_HEIGHTS

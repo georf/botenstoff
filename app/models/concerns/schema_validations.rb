@@ -4,7 +4,7 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 
-# generated from version 20261129120000
+# generated from version 20261129140000
 
 module SchemaValidations
   extend ActiveSupport::Concern
@@ -118,6 +118,8 @@ module SchemaValidations
       validates_with_filter :image_id, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -9223372036854775808, less_than: 9223372036854775808}} unless enums.include?(:image_id)
       validates_with_filter :image_id, {presence: {}}
       validates_with_filter :paragraph, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:paragraph)
+      validates_with_filter :placement, {length: {allow_nil: true, maximum: 20}}
+      validates_with_filter :placement, {presence: {}}
       validates_with_filter :position, {numericality: {allow_nil: true, only_integer: true, greater_than_or_equal_to: -2147483648, less_than: 2147483648}} unless enums.include?(:position)
       validates_with_filter :position, {presence: {}}
       validates_with_filter :size, {length: {allow_nil: true, maximum: 20}}

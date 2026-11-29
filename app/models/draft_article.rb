@@ -3,7 +3,7 @@
 # Ein Artikel, aufbereitet für den Entwurf: Überschrift, Fließtext-Blöcke und Fotos an ihrer Position.
 # Fotos ohne festgelegte Position (ArticleImage#paragraph) werden gleichmäßig im Text verteilt.
 class DraftArticle
-  Figure = Data.define(:path, :photographer, :size, :credit_style) do
+  Figure = Data.define(:path, :photographer, :size, :credit_style, :placement) do
     # über alle Spalten und so groß wie die Seite
     def page? = size == 'page'
   end
@@ -131,6 +131,6 @@ class DraftArticle
 
   def figure(usage)
     Figure.new(path: @image_paths.fetch(usage.image_id), photographer: usage.image.photographer, size: usage.size,
-               credit_style: usage.credit_style)
+               credit_style: usage.credit_style, placement: usage.placement)
   end
 end

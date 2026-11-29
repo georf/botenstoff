@@ -2,19 +2,30 @@
 
 RSpec.describe DraftRenderer do
   let(:issue) { create(:issue, title: 'Dorfbote 03/2026', published_on: Date.new(2026, 9, 22)) }
-  # ca. 1,5 Seiten Text (12–16 Absätze ergeben Seite 2–3)
+  # ca. 1,5 Seiten Text
   let(:long_text) do
     paragraph = "<p>#{'Ein langer Absatz über das Dorf und seine Menschen. ' * 12}</p>"
     "<h2>Liebe Bürger</h2>#{paragraph * 14}"
   end
 
-  def article(title, page_from, html: nil, page_to: nil)
-    create(:article, issue:, title:, page_from:, page_to:).tap do |article|
+  def article(title, page_from, html: nil, page_to: nil, **)
+    create(:article, issue:, title:, page_from:, page_to:, **).tap do |article|
       create(:article_file, article:, content_html: html) if html
     end
   end
 
-  it 'renders 16 pages and checks the planned pages' do
+  def pdf_pages(pdf)
+    Tempfile.create(%w[entwurf .pdf]) do |file|
+      file.binmode
+      file.write(pdf)
+      file.flush
+      `pdftotext -enc UTF-8 #{file.path} -`.split("\f")
+    end
+  end
+
+  def ops(renderer, type) = renderer.layout.flat_map { it.result.ops }.grep(type)
+
+  it 'renders 16 pages with masthead, headers, photos, empty pages and missing texts' do
     article('Leitartikel', 1, html: '<h2>An unsere Leser</h2><p>Hallo</p><p><em>Wolfgang Dalk</em></p>')
     buergermeister = article('Bürgermeister', 2, html: long_text, page_to: 3)
     article('Ferienspiele', 3, html: '<h2>Ferienlaune</h2><p>Text</p>')
@@ -24,79 +35,90 @@ RSpec.describe DraftRenderer do
     result = described_class.new(issue).call
     expect(result.pdf).to start_with('%PDF')
     expect(result.warnings).to contain_exactly('„Ohne Text“ hat noch keinen Text.')
-
-    Tempfile.create(%w[entwurf .pdf]) do |file|
-      file.binmode
-      file.write(result.pdf)
-      file.flush
-      text = `pdftotext -enc UTF-8 #{file.path} -`.split("\f")
-      expect(text.size).to eq(16)
-      expect(text[0]).to include('Unser Dorfbote', 'Dorfbote 03/2026 | September 2026', 'An unsere Leser')
-      expect(text[1]).to include('September 2026 · Seite 2', 'Liebe Bürger', 'Foto: FOTOGRAF FEHLT')
-      expect(text[3]).to include('Seite 4 – noch leer')
-      expect(text[5]).to include('Fortsetzung „Ohne Text“ – Text fehlt noch')
-    end
+    text = pdf_pages(result.pdf)
+    expect(text.size).to eq(16)
+    expect(text[0]).to include('Unser Dorfbote', 'Dorfbote 03/2026 | September 2026', 'An unsere Leser',
+                               'Wolfgang Dalk')
+    expect(text[1]).to include('September 2026 · Seite 2', 'Liebe Bürger', 'Foto: FOTOGRAF FEHLT')
+    expect(text[2]).to include('Ferienlaune')
+    expect(text[3]).to include('Seite 4 – noch leer')
+    expect(text[5]).to include('Fortsetzung „Ohne Text“ – Text fehlt noch')
   end
 
-  it 'puts the photos of the title article into the right column' do
-    leitartikel = article('Leitartikel', 1, html: "<h2>An unsere Leser</h2>#{'<p>Text über das Dorf.</p>' * 20}")
-    leitartikel.update!(layout_style: 'photos_right')
+  it 'puts the photos of the title article into the narrower right column' do
+    leitartikel = article('Leitartikel', 1, html: "<h2>An unsere Leser</h2>#{'<p>Text über das Dorf.</p>' * 20}",
+                                            layout_style: 'photos_right')
     create_list(:image, 2, article: leitartikel, photographer: 'Uta')
     renderer = described_class.new(issue)
-    html = Nokogiri::HTML5(renderer.html)
-    expect(html.css('.photos-right .photo-column figure').size).to eq(2)
-    expect(html.at_css('.photos-right .body')['class']).to include('columns-2')
-    expect(html.css('.photos-right .body figure')).to be_empty
+    images = ops(renderer, DraftLayout::Flow::ImageOp).reject { it.credit.nil? }
+    texts = ops(renderer, DraftLayout::Flow::TextOp).select { it.size == DraftLayout::BODY_SIZE }
+    expect(images.size).to eq(2)
+    expect(images.map(&:x).min).to be > texts.map { it.x + it.width }.max
+    expect(texts.map(&:x).uniq.size).to eq(2)
     expect(renderer.call.warnings).to be_empty
   end
 
   it 'interrupts the columns for photos over the whole page' do
     collage = article('Highlights', 1, html: '<h2>Highlights</h2><p>Vorher</p><p>Nachher</p>')
     create(:image, article: collage).article_images.sole.update!(size: :page, paragraph: 1, credit_style: :dark)
-    html = Nokogiri::HTML5(described_class.new(issue).html)
-    expect(html.css('article .body').pluck('class')).to eq(['body columns-3', 'body columns-1', 'body columns-3'])
-    expect(html.css('article .body')[1].at_css('figure')['class']).to eq('size-page credit-dark')
-  end
-
-  it 'draws calendar sections with a line and finds headless calendar articles' do
-    article('Kalender', 1, html: '<h2>Veranstaltungskalender</h2><p><strong>Kulturverein</strong></p><p>Konzert</p>')
-      .update!(layout_style: 'sections')
-    article('Kalender Feuerwehr', 1, html: '<p><strong>Freiwillige Feuerwehr</strong></p><p>Osterfeuer</p>')
-      .update!(layout_style: 'sections')
     renderer = described_class.new(issue)
-    html = Nokogiri::HTML5(renderer.html)
-    expect(html.css('.section-label').map(&:text)).to eq(['Kulturverein', 'Freiwillige Feuerwehr'])
-    expect(html.css('article h2').map(&:text)).to eq(['Veranstaltungskalender'])
-    expect(renderer.call.warnings).to be_empty
+    image = ops(renderer, DraftLayout::Flow::ImageOp).find(&:credit)
+    texts = ops(renderer, DraftLayout::Flow::TextOp).select { it.size == DraftLayout::BODY_SIZE }
+    expect(image.credit_style).to eq('dark')
+    expect(image.width).to be > 150
+    expect(texts.map { it.y < image.y }).to eq([true, false])
   end
 
-  it 'groups pages by page breaks and maps fit values to photo size and paragraph gap' do
+  it 'draws calendar sections with a line and no heading for headless calendar articles' do
+    article('Kalender', 1, html: '<h2>Veranstaltungskalender</h2><p><strong>Kulturverein</strong></p><p>Konzert</p>',
+                           layout_style: 'sections')
+    article('Kalender Feuerwehr', 1, html: '<p><strong>Freiwillige Feuerwehr</strong></p><p>Osterfeuer</p>',
+                                     layout_style: 'sections')
+    renderer = described_class.new(issue)
+    labels = ops(renderer, DraftLayout::Flow::TextOp).select { it.font == 'Sans' && it.align == :left }
+    expect(labels.map { DraftLayout::Text.plain(it.fragments) }).to eq(['Kulturverein', 'Freiwillige Feuerwehr'])
+    expect(ops(renderer, DraftLayout::Composer::LineOp).count { (it.width - 0.3).abs < 0.01 }).to eq(2)
+    text = pdf_pages(renderer.call.pdf).first
+    expect(text).to include('Veranstaltungskalender')
+    expect(text).not_to include('Kalender Feuerwehr')
+  end
+
+  it 'groups pages by page breaks' do
     article('Lang', 2, html: '<p>Text</p>', page_to: 3)
     article('Danach', 3, html: '<p>Text</p>')
     groups = described_class.new(issue).groups
     expect(groups.map { [it.first, it.last] }.first(4)).to eq([[1, 1], [2, 3], [4, 4], [5, 5]])
     expect(groups[1].planned_pages).to eq(2)
     expect(groups.first).to be_empty
-
-    expect(described_class::Fit.for(0.0)).to have_attributes(photo_scale: 1.0, paragraph_gap: 4.2)
-    expect(described_class::Fit.for(-1.0)).to have_attributes(photo_scale: 0.8, paragraph_gap: 1.0)
-    expect(described_class::Fit.for(1.0)).to have_attributes(photo_scale: 1.0, paragraph_gap: 5.5)
-    css = described_class.new(issue).html(2 => -0.5)
-    expect(css).to include('#gruppe-2 .body figure.size-medium img { max-height: 55.8mm; }',
-                           '#gruppe-2 article:not(.layout-box):not(.layout-list) .body p { margin-bottom: 2.6mm; }')
+    expect(groups[1].label).to eq('2–3')
   end
 
-  it 'shrinks photos and paragraphs until the page fits and reports holes when it does not' do
-    paragraph = "<p>#{'Ein Absatz über das Dorf und seine Menschen. ' * 6}</p>"
-    fits = article('Passt knapp', 1, html: "<h2>Passt knapp</h2>#{paragraph * 15}")
-    create_list(:image, 3, article: fits)
-    result = described_class.new(issue).call
-    expect(result.warnings).to include(a_string_matching(/\ASeite 1: Fotos auf \d+ % verkleinert/))
-    expect(result.warnings.grep(/Passt auch/)).to be_empty
+  it 'finds the largest photo scale with which a page group fits' do
+    article('Passt knapp', 1, html: '<p>Text</p>')
+    renderer = described_class.new(issue)
+    group = renderer.groups.first
+    composer = instance_double(DraftLayout::Composer)
+    allow(composer).to receive(:group) do |_group, page, scale: 1.0|
+      # passt erst ab Faktor 0,9 auf eine Seite
+      DraftLayout::Composer::GroupResult.new(ops: [], first_page: page, last_page: scale <= 0.9 ? page : page + 1,
+                                             holes: [], starts: {})
+    end
+    fitted = renderer.send(:fit, composer, group, 1)
+    expect(fitted.failed).to be(false)
+    expect(fitted.scale).to be_within(0.01).of(0.9)
+    renderer.send(:check_fit, fitted)
+    expect(renderer.instance_variable_get(:@warnings))
+      .to eq(['Seite 1: Fotos auf 90 % verkleinert, damit alles auf die geplanten Seiten passt.'])
+  end
 
-    fits.article_files.first.update!(content_html: "<h2>Viel zu lang</h2>#{paragraph * 40}")
-    warnings = described_class.new(issue).call.warnings
-    expect(warnings).to include(a_string_matching(/\ASeite 1: Passt auch mit kleineren Fotos/))
+  it 'reports holes when a page group does not fit even with smaller photos' do
+    paragraph = "<p>#{'Ein Absatz über das Dorf und seine Menschen. ' * 6}</p>"
+    long = article('Viel zu lang', 1, html: "<h2>Viel zu lang</h2>#{paragraph * 40}")
+    create_list(:image, 3, article: long)
+    renderer = described_class.new(issue)
+    warnings = renderer.call.warnings
+    expect(warnings).to include(a_string_matching(/\ASeite 1: Passt auch mit kleineren Fotos nicht, \d Seiten? zu/))
+    expect(renderer.layout.first.scale).to eq(DraftLayout::MIN_PHOTO_SCALE)
   end
 
   it 'warns when articles do not start on the planned page' do
@@ -119,9 +141,8 @@ RSpec.describe DraftRenderer do
                                 'Dadurch ebenfalls um 1 Seite verschoben: „Dritter“')
   end
 
-  it 'reports a missing WeasyPrint' do
-    allow(Rails.configuration.x).to receive(:weasyprint_path).and_return('/nicht/vorhanden/weasyprint')
-    expect { described_class.new(issue).call }
-      .to raise_error(DraftRenderer::Error, '/nicht/vorhanden/weasyprint ist nicht installiert.')
+  it 'reports missing fonts' do
+    allow(Rails.configuration.x).to receive(:draft_fonts_dir).and_return('/nicht/vorhanden')
+    expect { described_class.new(issue).call }.to raise_error(DraftRenderer::Error, /\ASchriften fehlen/)
   end
 end
