@@ -4,17 +4,20 @@
     %meta{ charset: 'utf-8' }
     %title= t('draft.title', issue: @issue.title)
     :css
+      /* Ränder und Zeilenabstand nach dem gedruckten Heft (gemessen in 03/2026): Fließtext der Innenseiten
+         von 22,6 bis 284,8 mm, Zeilenabstand 4,44 mm (ca. 59 Zeilen je Spalte) */
       @page {
         size: A4;
-        margin: 14mm 14mm 14mm 14mm;
+        margin: 22mm 14mm 12mm 14mm;
         @top-left { content: "Unser Dorfbote"; font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
         @top-right { content: "#{[@issue.month_label, 'Seite'].compact.join(' · ')} " counter(page); font: italic 7.5pt "DejaVu Sans Condensed", sans-serif; color: #007a38; }
       }
       @page :first {
+        margin-top: 12mm;
         @top-left { content: none; }
         @top-right { content: none; }
       }
-      body { font: 9.5pt/1.22 "DejaVu Serif Condensed", "DejaVu Serif", serif; color: #231f20; margin: 0; }
+      body { font: 9.5pt/4.44mm "DejaVu Serif Condensed", "DejaVu Serif", serif; color: #231f20; margin: 0; }
       .masthead { display: flex; align-items: center; gap: 6mm; border-bottom: 0.6mm solid #007a38; padding-bottom: 3mm; margin-bottom: 5mm; }
       .masthead img { height: 26mm; }
       .masthead .name { font: bold 34pt "DejaVu Serif", serif; color: #007a38; line-height: 1; }
@@ -47,11 +50,11 @@
       figure img { display: block; max-width: 100%; max-height: 62mm; width: auto; height: auto; }
       figure.size-small img { max-height: 40mm; }
       figure.size-large img { max-height: 95mm; }
-      /* ganze Seite: über alle Spalten, Seite (269 mm) abzüglich Überschrift */
+      /* ganze Seite: über alle Spalten, Seite (263 mm) abzüglich Überschrift */
       figure.size-page { margin: 0 auto 3mm; }
       /* Rubrik im Veranstaltungskalender: fett, Strich über die ganze Breite */
       .section-label { font: bold 9.5pt "DejaVu Sans Condensed", sans-serif; border-bottom: 0.3mm solid #231f20; padding-bottom: 1mm; margin: 2mm 0 2.5mm; break-after: avoid; }
-      figure.size-page img { max-height: 248mm; }
+      figure.size-page img { max-height: 240mm; }
       figure figcaption { position: absolute; left: 1.2mm; bottom: 1mm; color: #fff; font: italic 6pt "DejaVu Sans Condensed", sans-serif; }
       .missing { border: 0.4mm dashed #b35c00; color: #b35c00; padding: 4mm; text-align: center; font-style: italic; }
       .empty-page { margin-top: 100mm; text-align: center; color: #9a9a9a; font: italic 14pt "DejaVu Sans Condensed", sans-serif; }

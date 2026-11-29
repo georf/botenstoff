@@ -14,13 +14,18 @@ class DraftDocx
   PAGE_WIDTH = 11_906
   PAGE_HEIGHT = 16_838
   MARGIN = 794
+  # oben und unten wie im gedruckten Heft (Fließtext von 22,6 bis 284,8 mm)
+  MARGIN_TOP = 1247
+  MARGIN_BOTTOM = 680
+  # Zeilenabstand 4,44 mm wie im Heft (mindestens, damit Absätze mit Fotos wachsen)
+  LINE_HEIGHT = 252
   TEXT_WIDTH = PAGE_WIDTH - (2 * MARGIN)
   COLUMN_GAP = 283 # 5 mm
   EMU_PER_TWIP = 635
   TWIPS_PER_MM = 1440 / 25.4
   EMU_PER_MM = 36_000
   # maximale Fotohöhe je Größe in mm (wie im PDF)
-  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 248 }.freeze
+  MAX_HEIGHTS = { 'small' => 40, 'medium' => 62, 'large' => 95, 'page' => 240 }.freeze
   NAMESPACES = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' \
                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' \
                'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' \
@@ -323,7 +328,7 @@ class DraftDocx
     title_page = index.zero? ? '<w:titlePg/>' : ''
     "<w:sectPr>#{header}<w:type w:val=\"#{type}\"/>" \
       "<w:pgSz w:w=\"#{PAGE_WIDTH}\" w:h=\"#{PAGE_HEIGHT}\"/>" \
-      "<w:pgMar w:top=\"#{MARGIN}\" w:right=\"#{MARGIN}\" w:bottom=\"#{MARGIN}\" w:left=\"#{MARGIN}\" " \
+      "<w:pgMar w:top=\"#{MARGIN_TOP}\" w:right=\"#{MARGIN}\" w:bottom=\"#{MARGIN_BOTTOM}\" w:left=\"#{MARGIN}\" " \
       'w:header="397" w:footer="397" w:gutter="0"/>' \
       "#{columns_xml(section)}#{title_page}</w:sectPr>"
   end
@@ -358,8 +363,8 @@ class DraftDocx
       <w:docDefaults><w:rPrDefault><w:rPr>
       <w:rFonts w:ascii="#{font}" w:hAnsi="#{font}" w:cs="#{font}"/>
       <w:color w:val="231F20"/><w:sz w:val="#{size}"/><w:szCs w:val="#{size}"/><w:lang w:val="de-DE"/>
-      </w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="100" w:line="250"
-       w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+      </w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="100" w:line="#{LINE_HEIGHT}"
+       w:lineRule="atLeast"/></w:pPr></w:pPrDefault></w:docDefaults>
       <w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/></w:style>
       </w:styles>
     XML
