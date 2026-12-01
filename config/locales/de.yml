@@ -164,6 +164,14 @@ de:
       done: Der Artikel wurde angelegt.
     update:
       done: Der Artikel wurde gespeichert.
+    destroy:
+      heading: Artikel löschen
+      hint: 'Löscht den Artikel mit allen Textfassungen (%{files}) und Bildern (%{images}). Wird er nur nicht in dieser Ausgabe gebraucht, verschieben Sie ihn besser oben in eine andere Ausgabe.'
+      button: Artikel löschen
+      confirm: 'Der Artikel „%{title}“ wird mit allen Textfassungen und Bildern endgültig gelöscht. Das kann nicht rückgängig gemacht werden.'
+      confirm_used: 'Seine Bilder verschwinden auch aus %{articles}.'
+      continue: Fortfahren?
+      done: 'Der Artikel „%{title}“ wurde gelöscht.'
   article_files:
     article_file:
       version: 'Fassung %{number}'

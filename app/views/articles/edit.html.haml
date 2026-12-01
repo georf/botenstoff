@@ -2,3 +2,15 @@
 = render 'shared/back', path: article_path(@article), label: @article.title
 %h1= t('.title')
 = render 'form', article: @article
+
+- if can?(:destroy, @article)
+  - others = @article.articles_borrowing_images.map { "„#{it.title}“" }
+  - confirm = t('articles.destroy.confirm', title: @article.title)
+  - confirm += " #{t('articles.destroy.confirm_used', articles: others.to_sentence)}" if others.any?
+  - confirm += " #{t('articles.destroy.continue')}"
+  %section.card.border-danger.mt-5
+    .card-body
+      %h2.h4= t('articles.destroy.heading')
+      %p= t('articles.destroy.hint', files: @article.article_files.size, images: @article.images.size)
+      = button_to t('articles.destroy.button'), article_path(@article), method: :delete,
+        class: 'btn btn-outline-danger btn-lg', form: { data: { turbo_confirm: confirm } }

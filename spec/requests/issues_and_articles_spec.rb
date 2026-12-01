@@ -25,6 +25,25 @@ RSpec.describe 'Issues and articles' do
     expect(response.body).to include('Laternenumzug')
   end
 
+  it 'deletes an article with its texts and images' do
+    article = create(:article, title: 'Doppelt angelegt')
+    create(:article_file, article:)
+    image = create(:image, article:)
+    borrowing = create(:article, issue: article.issue, title: 'Titelseite')
+    borrowing.article_images.create!(image:)
+    other_image = create(:image, article: borrowing)
+    article.article_images.create!(image: other_image)
+
+    get edit_article_path(article)
+    expect(response.body).to include('Artikel löschen', 'verschwinden auch aus „Titelseite“')
+
+    delete article_path(article)
+    expect(response).to redirect_to(issue_path(article.issue))
+    expect(Article.exists?(article.id)).to be(false)
+    expect([ArticleFile.count, Image.count, ImageVersion.count]).to eq([0, 1, 1])
+    expect(borrowing.reload.used_images).to eq([other_image])
+  end
+
   it 'shows errors for invalid issues' do
     post issues_path, params: { issue: { title: '' } }
     expect(response).to have_http_status(:unprocessable_content)

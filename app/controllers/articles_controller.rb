@@ -38,6 +38,12 @@ class ArticlesController < ApplicationController
     end
   end
 
+  # löscht den Artikel mit allen Textfassungen und Bildern
+  def destroy
+    @article.destroy!
+    redirect_to issue_path(@article.issue), notice: t('.done', title: @article.title)
+  end
+
   protected
 
   def article_params

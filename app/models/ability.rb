@@ -10,13 +10,13 @@ class Ability
     if user.admin?
       can :manage, :all
       cannot :destroy, :all
-      can :destroy, [ArticleFile, Image, ArticleImage]
+      can :destroy, [Article, ArticleFile, Image, ArticleImage]
       return
     end
 
-    # Vorerst sehen und bearbeiten alle Redakteure alles. Löschen nur Textfassungen und Bilder.
+    # Vorerst sehen und bearbeiten alle Redakteure alles. Löschen nur Artikel, Textfassungen und Bilder.
     can %i[read create update], Issue
-    can %i[read create update], Article
+    can %i[read create update destroy], Article
     can %i[read create destroy], ArticleFile
     can %i[read create update destroy], Image
     can %i[read create], ImageVersion

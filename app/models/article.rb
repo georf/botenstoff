@@ -15,12 +15,13 @@ class Article < ApplicationRecord
 
   belongs_to :issue
   belongs_to :created_by, class_name: 'User'
-  has_many :article_files, -> { order(created_at: :desc, id: :desc) }, dependent: :restrict_with_error,
-                                                                       inverse_of: :article
+  # Löschen des Artikels löscht alle Textfassungen und eigenen Bilder (auch aus Artikeln, die sie übernommen haben)
+  # und die Verwendungen übernommener Bilder
+  has_many :article_files, -> { order(created_at: :desc, id: :desc) }, dependent: :destroy, inverse_of: :article
   # eigene Bilder (hier hochgeladen)
-  has_many :images, -> { order(:created_at, :id) }, dependent: :restrict_with_error, inverse_of: :article
+  has_many :images, -> { order(:created_at, :id) }, dependent: :destroy, inverse_of: :article
   # alle im Artikel verwendeten Bilder (eigene und übernommene) in Reihenfolge F1, F2, …
-  has_many :article_images, -> { order(:position, :id) }, dependent: :restrict_with_error, inverse_of: :article
+  has_many :article_images, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :article
   has_many :used_images, through: :article_images, source: :image
 
   auto_strip_attributes :title, :short_name
@@ -73,6 +74,12 @@ class Article < ApplicationRecord
     transaction do
       siblings.each_with_index { |article, position| article.update_column(:page_position, position + 1) }
     end
+  end
+
+  # andere Artikel, die Bilder dieses Artikels übernommen haben (verlieren sie beim Löschen)
+  def articles_borrowing_images
+    Article.where(id: ArticleImage.where(image_id: images.select(:id)).where.not(article_id: id).select(:article_id))
+           .sorted
   end
 
   def to_s = title

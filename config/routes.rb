@@ -11,7 +11,7 @@ Rails.application.routes.draw do
     resource :print_delivery, only: :show, path: 'druckerei'
     resource :draft, only: %i[show create], path: 'entwurf'
   end
-  resources :articles, only: %i[show edit update] do
+  resources :articles, only: %i[show edit update destroy] do
     patch :move, on: :member
     resources :article_files, only: %i[new create], path: 'texte', path_names: { new: 'bearbeiten' }
     resources :images, only: :create, path: 'bilder'
