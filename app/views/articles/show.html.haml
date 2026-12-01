@@ -13,73 +13,77 @@
     = t('.unplanned')
   = link_to t('.page_plan'), issue_page_plan_path(@article.issue)
 
-%section#texte.mt-5
-  %h2= t('.files')
-  - if @article_files.empty?
-    %p= t('.no_files')
-  - else
-    - latest = @article_files.first
-    .card.card-current
-      .card-header.fs-5= t('.latest_file')
-      .card-body
-        = render 'article_files/article_file', article_file: latest, number: @article_files.size
-        = render 'article_files/changes', article_file: latest, previous: @article_files.second,
-          number: @article_files.size - 1
-        = render 'article_files/content', article_file: latest
-        .d-flex.flex-wrap.gap-2.mt-3
-          - if can?(:create, ArticleFile) && latest.content_html.present?
-            = link_to t('.edit_text'), new_article_article_file_path(@article), class: 'btn btn-primary btn-lg'
-          - if latest.file.attached?
-            = link_to t('.download'), article_file_path(latest), class: 'btn btn-outline-success btn-lg'
-          = render 'article_files/destroy', article_file: latest, number: @article_files.size, size: 'btn-lg'
-    - if @article_files.size > 1
-      %h3.h4.mt-4= t('.older_files')
-      %ul.list-unstyled.version-list
-        - @article_files.drop(1).each_with_index do |article_file, index|
-          %li
-            = render 'article_files/article_file', article_file:, number: @article_files.size - index - 1
-            = render 'article_files/changes', article_file:, previous: @article_files[index + 2],
-              number: @article_files.size - index - 2
-            %details.mt-1
-              %summary= t('.show_text')
-              = render 'article_files/content', article_file:
-              .d-flex.flex-wrap.gap-2.mt-2
-                - if can?(:create, ArticleFile) && article_file.content_html.present?
-                  = link_to t('.edit_based_on'), new_article_article_file_path(@article, basis: article_file.id),
-                    class: 'btn btn-outline-primary'
-                - if article_file.file.attached?
-                  = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
-                = render 'article_files/destroy', article_file:, number: @article_files.size - index - 1
-  - if can?(:create, ArticleFile)
-    .card.mt-4
-      .card-body
-        %h3.h4= t('.new_file')
-        = render 'article_files/form', article: @article, article_file: @article_file
+.row.g-5
+  .col-xl-7
+    %section#texte.mt-5
+      %h2= t('.files')
+      - if @article_files.empty?
+        %p= t('.no_files')
+      - else
+        - latest = @article_files.first
+        .card.card-current
+          .card-header.fs-5= t('.latest_file')
+          .card-body
+            = render 'article_files/article_file', article_file: latest, number: @article_files.size
+            = render 'article_files/changes', article_file: latest, previous: @article_files.second,
+              number: @article_files.size - 1
+            = render 'article_files/content', article_file: latest
+            .d-flex.flex-wrap.gap-2.mt-3
+              - if can?(:create, ArticleFile) && latest.content_html.present?
+                = link_to t('.edit_text'), new_article_article_file_path(@article), class: 'btn btn-primary btn-lg'
+              - if latest.file.attached?
+                = link_to t('.download'), article_file_path(latest), class: 'btn btn-outline-success btn-lg'
+              = render 'article_files/destroy', article_file: latest, number: @article_files.size, size: 'btn-lg'
+        - if @article_files.size > 1
+          %h3.h4.mt-4= t('.older_files')
+          %ul.list-unstyled.version-list
+            - @article_files.drop(1).each_with_index do |article_file, index|
+              %li
+                = render 'article_files/article_file', article_file:, number: @article_files.size - index - 1
+                = render 'article_files/changes', article_file:, previous: @article_files[index + 2],
+                  number: @article_files.size - index - 2
+                %details.mt-1
+                  %summary= t('.show_text')
+                  = render 'article_files/content', article_file:
+                  .d-flex.flex-wrap.gap-2.mt-2
+                    - if can?(:create, ArticleFile) && article_file.content_html.present?
+                      = link_to t('.edit_based_on'), new_article_article_file_path(@article, basis: article_file.id),
+                        class: 'btn btn-outline-primary'
+                    - if article_file.file.attached?
+                      = link_to t('.download'), article_file_path(article_file), class: 'btn btn-outline-secondary'
+                    = render 'article_files/destroy', article_file:, number: @article_files.size - index - 1
+      - if can?(:create, ArticleFile)
+        .card.mt-4
+          .card-body
+            %h3.h4= t('.new_file')
+            = render 'article_files/form', article: @article, article_file: @article_file
 
-%section#bilder.mt-5
-  %h2= t('.images')
-  - if @article_images.empty?
-    %p= t('.no_images')
-  - else
-    %p.text-body-secondary= t('.images_order_hint')
-    .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-4
-      - @article_images.each_with_index do |article_image, index|
-        .col{ id: "bild-#{article_image.id}" }= render 'images/card', image: article_image.image, article_image:,
-          number: index + 1, last: index == @article_images.size - 1
-  - if can?(:create, Image)
-    .card.mt-4
-      .card-body
-        %h3.h4= t('.new_image')
-        = render 'images/form', article: @article, image: @image
-  - if can?(:create, ArticleImage) && @borrowable_images.any?
-    .card.mt-4
-      .card-body
-        %h3.h4= t('.borrow_image')
-        %p.text-body-secondary= t('.borrow_image_hint')
-        = form_with model: [@article, ArticleImage.new] do |f|
-          .mb-3
-            = f.label :image_id, t('.borrow_image_label'), class: 'form-label'
-            = f.select :image_id, @borrowable_images.map { |image| [t('.borrow_image_option', article: image.article.title,
-              image: image.to_s, photographer: image.photographer.presence || '–'), image.id] }, {},
-              class: 'form-select form-select-lg'
-          = f.submit t('.borrow_image_submit'), class: 'btn btn-primary btn-lg'
+    %section#bilder.mt-5
+      %h2= t('.images')
+      - if @article_images.empty?
+        %p= t('.no_images')
+      - else
+        %p.text-body-secondary= t('.images_order_hint')
+        .row.row-cols-1.row-cols-md-2.row-cols-lg-3.row-cols-xl-2.g-4
+          - @article_images.each_with_index do |article_image, index|
+            .col{ id: "bild-#{article_image.id}" }= render 'images/card', image: article_image.image, article_image:,
+              number: index + 1, last: index == @article_images.size - 1
+      - if can?(:create, Image)
+        .card.mt-4
+          .card-body
+            %h3.h4= t('.new_image')
+            = render 'images/form', article: @article, image: @image
+      - if can?(:create, ArticleImage) && @borrowable_images.any?
+        .card.mt-4
+          .card-body
+            %h3.h4= t('.borrow_image')
+            %p.text-body-secondary= t('.borrow_image_hint')
+            = form_with model: [@article, ArticleImage.new] do |f|
+              .mb-3
+                = f.label :image_id, t('.borrow_image_label'), class: 'form-label'
+                = f.select :image_id, @borrowable_images.map { |image| [t('.borrow_image_option', article: image.article.title,
+                  image: image.to_s, photographer: image.photographer.presence || '–'), image.id] }, {},
+                  class: 'form-select form-select-lg'
+              = f.submit t('.borrow_image_submit'), class: 'btn btn-primary btn-lg'
+  .col-xl-5
+    = render 'article_previews/aside', article: @article

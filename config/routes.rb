@@ -16,6 +16,9 @@ Rails.application.routes.draw do
     resources :article_files, only: %i[new create], path: 'texte', path_names: { new: 'bearbeiten' }
     resources :images, only: :create, path: 'bilder'
     resources :article_images, only: :create, path: 'bildverwendungen'
+    resource :preview, only: %i[show create], controller: 'article_previews', path: 'vorschau' do
+      get 'seite-:page', action: :page, as: :page, constraints: { page: /\d+/ }, format: false
+    end
   end
   resources :article_images, only: %i[update destroy], path: 'bildverwendungen' do
     patch :move, on: :member

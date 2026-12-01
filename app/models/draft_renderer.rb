@@ -15,6 +15,8 @@ class DraftRenderer
 
   Error = DraftLayout::Error
   Result = Data.define(:pdf, :warnings)
+  # nur einige Seiten (Vorschau neben dem Artikel); pages: gesetzte Seitennummern
+  Partial = Data.define(:pdf, :pages, :warnings)
   # Seiten von einem festen Seitenwechsel bis vor den nächsten; pages wie #pages
   Group = Data.define(:index, :first, :last, :pages) do
     def planned_pages = last - first + 1
@@ -28,8 +30,26 @@ class DraftRenderer
 
   attr_reader :issue, :page_plan
 
-  def initialize(issue)
+  # Pfade der Bilddateien, erst bei Bedarf erzeugt (die Vorschau eines Artikels braucht nur die Bilder seiner Seiten)
+  class ImagePaths
+    def initialize(&resolve)
+      @resolve = resolve
+      @paths = {}
+    end
+
+    def key?(id) = !path(id).nil?
+
+    def fetch(id) = path(id) || raise(KeyError, "image #{id}")
+
+    private
+
+    def path(id) = @paths.fetch(id) { @paths[id] = @resolve.call(id) }
+  end
+
+  # texts: { article_id => HTML } noch nicht gespeicherter Text statt der aktuellen Fassung (Vorschau beim Bearbeiten)
+  def initialize(issue, texts: {})
     @issue = issue
+    @texts = texts
     articles = issue.articles.includes(:article_files,
                                        article_images: { image: { image_versions: { file_attachment: :blob } } })
     @page_plan = PagePlan.new(issue, articles: articles.to_a)
@@ -57,6 +77,22 @@ class DraftRenderer
 
   def page_count = layout.last.result.last_page
 
+  # setzt nur die Seitengruppen mit den Seiten des Artikels, jeweils ab ihrer geplanten ersten Seite. Läuft eine
+  # Gruppe über, kommen die zusätzlichen Seiten mit (und eine Warnung).
+  def partial(article)
+    pdf = DraftLayout.document
+    composer = DraftLayout::Composer.new(pdf, issue)
+    range = article.page_from..article.last_page
+    page = 1
+    fitted = groups.select { |group| range.overlap?(group.first..group.last) }.map do |group|
+      fit(composer, group, [group.first, page].max).tap { |result| page = result.result.last_page + 1 }
+    end
+    DraftLayout::Painter.new(pdf, issue).draw(fitted.flat_map { it.result.ops }, page - 1)
+    fitted.each { check_fit(it) }
+    pages = fitted.flat_map { (it.result.first_page..it.result.last_page).to_a }
+    Partial.new(pdf: pdf.render, pages:, warnings: @warnings)
+  end
+
   # neue Gruppe auf jeder Seite, auf die kein Beitrag weiterläuft (fester Seitenwechsel)
   def groups
     @groups ||= pages.slice_before { |page| !page[:continued] }.each_with_index.map do |group_pages, index|
@@ -75,7 +111,7 @@ class DraftRenderer
 
   def draft_articles
     @draft_articles ||= page_plan.planned.to_h do |article|
-      [article.id, DraftArticle.new(article, image_paths:)]
+      [article.id, DraftArticle.new(article, image_paths:, html: @texts[article.id])]
     end
   end
 
@@ -164,9 +200,10 @@ class DraftRenderer
 
   # verkleinerte Bilder (1000 px, JPEG) statt Originalen: reicht für den Entwurf und hält das PDF klein
   def image_paths
-    @image_paths ||= page_plan.planned.flat_map(&:article_images).map(&:image).uniq.to_h do |image|
-      [image.id, image_path(image)]
-    end.compact
+    @image_paths ||= begin
+      images = page_plan.planned.flat_map(&:article_images).map(&:image).index_by(&:id)
+      ImagePaths.new { |id| images[id]&.then { image_path(it) } }
+    end
   end
 
   def image_path(image)

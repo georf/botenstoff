@@ -27,12 +27,14 @@ class DraftArticle
   attr_reader :article
 
   # image_paths: { image_id => lokaler Pfad der Bilddatei für den Entwurf }
-  def initialize(article, image_paths: {})
+  # html: noch nicht gespeicherter Text (Vorschau beim Bearbeiten) statt der aktuellen Fassung
+  def initialize(article, image_paths: {}, html: nil)
     @article = article
     @image_paths = image_paths
+    @html = html
   end
 
-  def html = article.latest_article_file&.content_html
+  def html = @html || article.latest_article_file&.content_html
 
   # Überschrift aus dem Text, sonst der Titel des Artikels. Im Kalender ohne eigene Überschrift keine (der Artikel
   # ist dann nur eine weitere Rubrik unter der Überschrift des Kalenders).

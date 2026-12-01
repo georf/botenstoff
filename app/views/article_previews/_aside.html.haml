@@ -1,0 +1,4 @@
+%aside.article-preview.mt-5
+  %h2= t('article_previews.aside.title')
+  = turbo_frame_tag 'seitenvorschau', src: article_preview_path(article), loading: :lazy do
+    %p.text-body-secondary= t('article_previews.aside.loading')

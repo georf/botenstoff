@@ -252,6 +252,27 @@ details > summary {
 }
 
 // Entwurf-PDF
+// Seitenvorschau neben dem Artikel: auf breiten Bildschirmen mitlaufend, sonst unter dem Artikel
+.article-preview {
+  max-width: 40rem;
+
+  @include media-breakpoint-up(xl) {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.preview-page {
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid $border-color;
+    box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 15%);
+  }
+}
+
 .draft-preview {
   width: 100%;
   height: 85vh;

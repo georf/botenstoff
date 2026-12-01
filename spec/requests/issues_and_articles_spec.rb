@@ -44,6 +44,37 @@ RSpec.describe 'Issues and articles' do
     expect(borrowing.reload.used_images).to eq([other_image])
   end
 
+  it 'shows the draft pages next to an article' do
+    article = create(:article, page_from: 3)
+    create(:article_file, article:, content_html: '<h2>Ferienlaune</h2><p>Text</p>')
+
+    get article_path(article)
+    expect(response.body).to include('Seite im Entwurf', article_preview_path(article))
+
+    get article_preview_path(article)
+    expect(response.body).to include('Seite 3')
+    version = ArticlePreview.new(article).version
+    expect(response.body).to include(page_article_preview_path(article, page: 3, v: version))
+
+    get page_article_preview_path(article, page: 3, v: version)
+    expect(response.media_type).to eq('image/jpeg')
+    expect(response.headers['Cache-Control']).to include('max-age=86400')
+
+    get page_article_preview_path(article, page: 7)
+    expect(response).to have_http_status(:not_found)
+
+    post article_preview_path(article), params: { article_file: { content_html: '<p>Neu</p>' } }
+    expect(response.body).to include('noch nicht gespeicherten', 'data:image/jpeg;base64,')
+  end
+
+  it 'explains the missing preview of unplanned articles' do
+    article = create(:article)
+    get article_preview_path(article)
+    expect(response.body).to include('noch nicht im Seitenplan')
+    get page_article_preview_path(article, page: 1)
+    expect(response).to have_http_status(:not_found)
+  end
+
   it 'shows errors for invalid issues' do
     post issues_path, params: { issue: { title: '' } }
     expect(response).to have_http_status(:unprocessable_content)

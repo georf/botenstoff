@@ -1,0 +1,25 @@
+= turbo_frame_tag 'seitenvorschau' do
+  - if @error
+    .alert.alert-warning= t('.failed', error: @error)
+  - elsif !@preview.available?
+    %p
+      = t('.unplanned')
+      = link_to t('.page_plan'), issue_page_plan_path(@article.issue), target: '_top'
+  - else
+    %p.text-body-secondary.small
+      = t(@inline ? '.hint_unsaved' : '.hint')
+    - if @preview.warnings.any?
+      .alert.alert-warning.small
+        %ul.mb-0.ps-3
+          - @preview.warnings.each do |warning|
+            %li= warning
+    - range = @article.page_from..@article.last_page
+    - @preview.pages.each do |page|
+      %figure.preview-page
+        %figcaption{ class: ('fw-bold' if range.cover?(page.number)) }= t('.page', number: page.number)
+        - if @inline
+          = image_tag "data:image/jpeg;base64,#{Base64.strict_encode64(page.jpeg)}", alt: t('.page', number: page.number)
+        - else
+          - src = page_article_preview_path(@article, page: page.number, v: @preview.version)
+          = link_to src, target: '_blank', rel: 'noopener', title: t('.enlarge') do
+            = image_tag src, alt: t('.page', number: page.number)

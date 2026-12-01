@@ -3,10 +3,17 @@
 = render 'shared/back', path: article_path(@article, anchor: 'texte'), label: @article.title
 %h1= t('.title')
 %p.lead= t('.hint')
-= simple_form_for [@article, @article_file] do |f|
-  = render 'shared/errors', record: @article_file
-  = f.input :content_html, as: :wysiwyg, label: false
-  = f.input :note, hint: t('.note_hint')
-  .d-flex.flex-wrap.gap-3
-    = f.button :submit, t('.submit'), class: 'btn-primary btn-lg'
-    = link_to t('.cancel'), article_path(@article, anchor: 'texte'), class: 'btn btn-outline-secondary btn-lg'
+.row.g-5
+  .col-xl-7
+    = simple_form_for [@article, @article_file] do |f|
+      = render 'shared/errors', record: @article_file
+      = f.input :content_html, as: :wysiwyg, label: false
+      = f.input :note, hint: t('.note_hint')
+      .d-flex.flex-wrap.gap-3
+        = f.button :submit, t('.submit'), class: 'btn-primary btn-lg'
+        - if @article.planned?
+          = f.button :button, t('.preview'), type: 'submit', class: 'btn-outline-primary btn-lg',
+            formaction: article_preview_path(@article), formmethod: 'post', data: { turbo_frame: 'seitenvorschau' }
+        = link_to t('.cancel'), article_path(@article, anchor: 'texte'), class: 'btn btn-outline-secondary btn-lg'
+  .col-xl-5
+    = render 'article_previews/aside', article: @article

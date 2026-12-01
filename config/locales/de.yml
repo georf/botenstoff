@@ -172,6 +172,18 @@ de:
       confirm_used: 'Seine Bilder verschwinden auch aus %{articles}.'
       continue: Fortfahren?
       done: 'Der Artikel „%{title}“ wurde gelöscht.'
+  article_previews:
+    aside:
+      title: Seite im Entwurf
+      loading: Die Vorschau wird berechnet …
+    show:
+      hint: So stehen der Artikel und die anderen Beiträge dieser Seiten im Entwurf. Die Vorschau wird nach jeder Änderung (Text, Bilder, Seitenplan) neu berechnet. Zum Vergrößern auf eine Seite klicken.
+      hint_unsaved: Vorschau mit Ihren noch nicht gespeicherten Änderungen.
+      unplanned: Der Artikel ist noch nicht im Seitenplan eingeplant, deshalb gibt es keine Vorschau.
+      page_plan: Zum Seitenplan
+      page: 'Seite %{number}'
+      enlarge: Seite groß anzeigen
+      failed: 'Die Vorschau konnte nicht erstellt werden: %{error}'
   article_files:
     article_file:
       version: 'Fassung %{number}'
@@ -191,6 +203,7 @@ de:
       default_note: im Browser bearbeitet
       note_hint: Was haben Sie geändert? z. B. „Rechtschreibung korrigiert“
       submit: Als neue Fassung speichern
+      preview: Vorschau mit meinen Änderungen
       cancel: Abbrechen
     form:
       file_hint: Word (.doc, .docx) oder OpenDocument (.odt), höchstens 20 MB. PDF-Dateien gehen nicht, weil der Text daraus nicht übernommen werden kann.
