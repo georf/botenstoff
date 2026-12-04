@@ -12,6 +12,9 @@ class DraftArticle
     def initialize(html:, author:, label: false) = super
 
     def text = Nokogiri::HTML5.fragment(html).text.squish
+
+    # Zwischenüberschrift: bleibt im Entwurf beim nächsten Absatz
+    def subheading? = html.start_with?("<#{ArticleText::SUBHEADING_TAG}>")
   end
   # Satzbreite des Entwurfs wie im Heft (A4, 10 mm am Bund, 15 mm außen) und Spaltenabstand in mm
   TEXT_WIDTH_MM = 185

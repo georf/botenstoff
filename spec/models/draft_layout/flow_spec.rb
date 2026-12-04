@@ -41,6 +41,21 @@ RSpec.describe DraftLayout::Flow do
     expect(rest.first[:text]).to include(DraftLayout::Text::SOFT_HYPHEN)
   end
 
+  it 'keeps a subheading with the start of the next paragraph' do
+    heading = described_class::Paragraph.new(fragments: [{ text: 'Februar', styles: [:bold] }], align: :left,
+                                             size: DraftLayout::BODY_SIZE, font: 'Serif',
+                                             gap: DraftLayout::PARAGRAPH_GAP, keep_with_next: true)
+    alone = (300..380).step(4).count do |words|
+      items = [paragraph(words), heading, paragraph(80)]
+      ops = texts(described_class.new(pdf, items, columns: 2).call(2, top, bottom_limit: top + 80, balance: false))
+      index = ops.index { it.fragments.first[:text] == 'Februar' }
+      expect(ops[index + 1].x).to eq(ops[index].x)
+      ops[index].y > top && ops[index - 1].x == ops[index].x
+    end
+    # in einigen Fällen steht die Überschrift noch unter dem ersten Absatz, in anderen oben in der nächsten Spalte
+    expect(alone).to be_between(1, 19)
+  end
+
   it 'shrinks a photo to fill the rest of the column' do
     items = [paragraph(10), photo]
     result = described_class.new(pdf, items, columns: 1).call(2, top, bottom_limit: top + 65, balance: false)

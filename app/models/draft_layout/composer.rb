@@ -289,13 +289,15 @@ class DraftLayout::Composer
     item.is_a?(DraftArticle::Figure) ? [photo(item)] : paragraphs(item)
   end
 
-  # ein Block (p, ul, ol) → Absätze für den Fluss; Unterschrift rechtsbündig
+  # ein Block (p, h3, h4, address, ul, ol) → Absätze für den Fluss; Unterschrift rechtsbündig, Zwischenüberschrift
+  # beim nächsten Absatz
   def paragraphs(block, size: BODY_SIZE, align: nil, gap: PARAGRAPH_GAP)
     list = DraftLayout::Text.paragraphs(block.html)
     list.each_with_index.map do |fragments, index|
       DraftLayout::Flow::Paragraph.new(fragments:, align: align || (block.author ? :right : :justify), size:,
                                        font: 'Serif', gap: index == list.size - 1 ? gap : 0.0,
-                                       tightening: block.author ? 0.0 : @tightening)
+                                       tightening: block.author ? 0.0 : @tightening,
+                                       keep_with_next: block.subheading?)
     end
   end
 

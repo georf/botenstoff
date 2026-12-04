@@ -9,14 +9,17 @@
 # - Fotos „oben“/„unten“ stehen am Anfang/Ende der Spalte, in der ihr Absatz steht (die Spalte wird dann mit
 #   reserviertem Platz neu gefüllt).
 # - Am Ende wird die kleinste Höhe gesucht, bei der der Rest in die Spalten passt (Spaltenausgleich).
+# - Zwischenüberschriften (keep_with_next) stehen nicht allein unten in der Spalte: Passt danach nicht mehr der
+#   Anfang des nächsten Absatzes, beginnen sie in der nächsten Spalte.
 # - Text gedrängt: Ein Absatz darf bis zu tightening (Anteil der mittleren Buchstabenbreite) enger laufen, aber nur,
 #   wenn er dadurch eine Zeile spart; gesucht wird die kleinste Laufweite in Schritten von TIGHTENING_STEP.
 class DraftLayout::Flow
   include DraftLayout
 
-  # ein Absatz: Textstücke, Ausrichtung, Schrift, Abstand danach, erlaubtes Drängen (0.03 = 3 %)
-  Paragraph = Data.define(:fragments, :align, :size, :font, :gap, :tightening) do
-    def initialize(fragments:, align:, size:, font:, gap:, tightening: 0.0) = super
+  # ein Absatz: Textstücke, Ausrichtung, Schrift, Abstand danach, erlaubtes Drängen (0.03 = 3 %), mit dem nächsten
+  # Absatz zusammenhalten (Zwischenüberschrift)
+  Paragraph = Data.define(:fragments, :align, :size, :font, :gap, :tightening, :keep_with_next) do
+    def initialize(fragments:, align:, size:, font:, gap:, tightening: 0.0, keep_with_next: false) = super
   end
   # ein Foto; aspect = Breite / Höhe, max_height in mm
   Photo = Data.define(:path, :aspect, :max_height, :credit, :credit_style, :placement)
@@ -164,7 +167,7 @@ class DraftLayout::Flow
         fragments = rest || item.fragments
         space = first ? 0.0 : pending
         placed_text = place_paragraph(page, x, y + space, bottom, fragments, item, first)
-        break if placed_text.nil?
+        break if placed_text.nil? || (!first && alone?(page, x, bottom, index, placed_text))
 
         ops.push(placed_text[:op])
         y = placed_text[:op].y + placed_text[:height]
@@ -179,6 +182,16 @@ class DraftLayout::Flow
       end
     end
     ColumnResult.new(ops:, state: State.new(index:, rest:), bottom: y, hole:, reserve: nil)
+  end
+
+  # Zwischenüberschrift ganz unten: Der nächste Absatz bekäme in dieser Spalte keine Zeile (oder nur eine einzelne)
+  def alone?(page, x, bottom, index, placed_text)
+    item = @items[index]
+    following = @items[index + 1]
+    return false unless item.keep_with_next && placed_text[:leftover].empty? && following.is_a?(Paragraph)
+
+    y = placed_text[:op].y + placed_text[:height] + item.gap
+    place_paragraph(page, x, y, bottom, following.fragments, following, false).nil?
   end
 
   # Foto ab y; passt es nicht ganz, füllt es verkleinert (bis MIN_PHOTO_SCALE) den Rest der Spalte; nil, wenn es

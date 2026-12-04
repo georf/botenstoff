@@ -231,7 +231,7 @@ class DraftDocx
               end
       runs = source.runs.map { |run| box ? run.with(size: 17) : run }
       runs_xml = runs.map { |run| docx.run_xml(run, heading: false) }.join
-      paragraph_xml(runs_xml, align:, border:, spacing_after: box ? 0 : 100)
+      paragraph_xml(runs_xml, align:, border:, spacing_after: box ? 0 : 100, keep_next: block.subheading?)
     end
   end
 
