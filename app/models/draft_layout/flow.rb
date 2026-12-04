@@ -241,8 +241,11 @@ class DraftLayout::Flow
     ((box.height + leading(item)) / DraftLayout.mm(pitch(item))).round
   end
 
+  # Rest des Absatzes für die nächste Spalte. Prawn gibt ihn ohne Farbe (grün) und teils ohne weiche Trennstriche
+  # zurück, deshalb wird er aus dem Ende der Originalstücke neu gebildet.
   def leftover(fragments, item, height)
-    text_box(fragments, item, height + 0.01).render(dry_run: true)
+    rest = text_box(fragments, item, height + 0.01).render(dry_run: true)
+    DraftLayout::Text.tail(fragments, DraftLayout::Text.plain(rest).length) || rest
   end
 
   def lines_height(item, count) = (count * pitch(item)) - (leading(item) / MM)

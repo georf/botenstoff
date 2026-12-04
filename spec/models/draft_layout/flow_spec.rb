@@ -29,6 +29,18 @@ RSpec.describe DraftLayout::Flow do
     expect(result.bottom).to be < DraftLayout::BOTTOM - 20
   end
 
+  it 'keeps green text and soft hyphens in the part of a paragraph in the next column' do
+    words = DraftLayout::Text.hyphenate(Array.new(1500) { 'Veranstaltung' }.join(' '))
+    fragments = [{ text: words }, { text: 'Party mit DJ', styles: [:bold], color: DraftLayout::GREEN }, { text: '.' }]
+    item = described_class::Paragraph.new(fragments:, align: :justify, size: DraftLayout::BODY_SIZE, font: 'Serif',
+                                          gap: 0.0)
+    ops = texts(described_class.new(pdf, [item], columns: 1).call(2, top, balance: false))
+    expect(ops.size).to be > 1
+    rest = ops.last.fragments
+    expect(rest.last(2)).to eq([{ text: 'Party mit DJ', styles: [:bold], color: DraftLayout::GREEN }, { text: '.' }])
+    expect(rest.first[:text]).to include(DraftLayout::Text::SOFT_HYPHEN)
+  end
+
   it 'shrinks a photo to fill the rest of the column' do
     items = [paragraph(10), photo]
     result = described_class.new(pdf, items, columns: 1).call(2, top, bottom_limit: top + 65, balance: false)

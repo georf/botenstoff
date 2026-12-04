@@ -92,6 +92,25 @@ module DraftLayout::Text
     @hyphenator ||= Text::Hyphen.new(language: 'de', left: 2, right: 3)
   end
 
+  # die letzten length Zeichen (ohne weiche Trennstriche gezählt) der Textstücke, mit ihren Formaten
+  def self.tail(fragments, length)
+    result = []
+    fragments.reverse_each do |fragment|
+      break if length.zero?
+
+      text = fragment[:text]
+      count = 0
+      start = text.length
+      while start.positive? && count < length
+        start -= 1
+        count += 1 unless text[start] == SOFT_HYPHEN
+      end
+      result.unshift(fragment.merge(text: text[start..]))
+      length -= count
+    end
+    result if length.zero?
+  end
+
   # reiner Text ohne Trennstriche (Seitenprüfung, Lücken-Hinweise)
   def self.plain(fragments) = fragments.sum('') { it[:text] }.delete(SOFT_HYPHEN)
 end
