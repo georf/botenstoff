@@ -224,10 +224,25 @@ trix-toolbar {
     display: none;
   }
 
-  // auf schmalen Bildschirmen umbrechen statt seitlich scrollen
+  // zweizeilig: oben Zeichen-, Listen- und Rückgängig-Werkzeuge, darunter die Absatzformate; auf schmalen
+  // Bildschirmen umbrechen statt seitlich scrollen
   .trix-button-row {
     flex-wrap: wrap;
-    gap: 0.25rem 0;
+    gap: 0.5rem 0;
+    overflow-x: visible;
+
+    // Zeilenumbruch vor den Absatzformaten
+    &::after {
+      content: '';
+      flex-basis: 100%;
+      order: 1;
+    }
+  }
+
+  .trix-button-group--formats {
+    order: 2;
+    flex-wrap: wrap;
+    margin-left: 0 !important; // trix.css rückt alle Gruppen außer der ersten ein
   }
 
   .trix-button.trix-button--format {
