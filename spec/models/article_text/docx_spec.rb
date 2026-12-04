@@ -33,6 +33,16 @@ RSpec.describe ArticleText::Docx do
     expect(paragraphs[6].runs.map(&:text).join).to include('Foto: FOTOGRAF FEHLT')
   end
 
+  it 'puts placeholders after the paragraph where the photo is in the draft' do
+    photos = [{ filename: 'F1.jpg', photographer: 'Max', paragraph: 0 },
+              { filename: 'F2.jpg', photographer: 'Max', paragraph: 2 },
+              { filename: 'F3.jpg', photographer: 'Max', paragraph: 2 },
+              { filename: 'F4.jpg', photographer: 'Max', paragraph: 9 }]
+    texts = described_class.new(html, photos:).paragraphs.map { it.runs.map(&:text).join }
+    expect(texts.map { it[/„(F\d)“/, 1] || it[0, 8] })
+      .to eq(['Laternen', 'F1', 'Am Freit', '• Eins', 'F2', 'F3', '1. Zwei', 'Erika Mu', 'F4'])
+  end
+
   it 'writes a docx that LibreOffice can read again' do
     xml = document_xml(described_class.new(html).to_s)
     expect(xml).to include('<w:jc w:val="center"/>', 'los &amp; sangen.', '<w:br/>')

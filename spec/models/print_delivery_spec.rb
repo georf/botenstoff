@@ -33,6 +33,19 @@ RSpec.describe PrintDelivery do
     expect(ferien.reload.used_images.size).to eq(1)
   end
 
+  it 'puts the photo placeholders where the photos are in the draft' do
+    ferien.latest_article_file.update!(content_html: '<p>Eins</p><p>Zwei</p><p>Drei</p><p><em>Uta</em></p>')
+    ferien.article_images.first.update!(paragraph: 2)
+    entry = described_class.new(issue).entries.last
+    xml = nil
+    Zip::File.open_buffer(StringIO.new(delivery.docx_for(entry))) { xml = it.read('word/document.xml') }
+    texts = Nokogiri::XML(xml.force_encoding('UTF-8')).remove_namespaces!.xpath('//p')
+    texts = texts.map { it.text[/„(\S+)“/, 1] || it.text }
+    # F1 nach dem 2. Absatz, F2 automatisch verteilt (Mitte des Fließtextes, nicht hinter der Unterschrift)
+    expect(texts).to eq(%w[Eins Seite03_Beitrag2_F2_Ferienlaune Zwei Seite03_Beitrag2_F1_Ferienlaune
+                           Drei Uta])
+  end
+
   it 'collects warnings' do
     expect(delivery.warnings).to include('Noch leere Seiten: 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 und 16',
                                          '„Noch offen“ ist nicht im Seitenplan und wird nicht mitgeliefert.')

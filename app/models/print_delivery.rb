@@ -3,7 +3,8 @@
 # Zulieferung einer Ausgabe an die Druckerei: Texte (docx mit Foto-Platzhaltern) und Fotos, benannt nach dem
 # Schema „Seite03_Beitrag2_T1_Ferienspiele.docx“ / „Seite03_Beitrag2_F1_Ferienspiele.jpg“, dazu eine Checkliste.
 class PrintDelivery
-  Photo = Data.define(:filename, :image, :version, :credit_style) do
+  Photo = Data.define(:filename, :article_image, :version) do
+    delegate :image, :credit_style, to: :article_image
     delegate :photographer, to: :image
   end
   Entry = Data.define(:article, :page, :number, :text_filename, :article_file, :photos, :warnings) do
@@ -46,8 +47,11 @@ class PrintDelivery
 
   def docx_for(entry)
     html = ArticleText.remove_photo_placeholders(entry.article_file.content_html)
-    photos = entry.photos.map do |photo|
-      { filename: photo.filename, photographer: photo.photographer, credit_dark: photo.credit_style == 'dark' }
+    # Platzhalter an der Stelle, an der das Foto im Entwurf steht
+    positions = DraftArticle.new(entry.article, html:).photo_positions(entry.photos.map(&:article_image))
+    photos = entry.photos.zip(positions).map do |photo, paragraph|
+      { filename: photo.filename, photographer: photo.photographer, credit_dark: photo.credit_style == 'dark',
+        paragraph: }
     end
     ArticleText::Docx.new(html, photos:).to_s
   end
@@ -103,8 +107,7 @@ class PrintDelivery
       next unless version
 
       extension = version.file.filename.extension_with_delimiter.downcase
-      Photo.new(filename: "#{prefix}_F#{index + 1}_#{short}#{extension}", image: article_image.image, version:,
-                credit_style: article_image.credit_style)
+      Photo.new(filename: "#{prefix}_F#{index + 1}_#{short}#{extension}", article_image:, version:)
     end
     Entry.new(article:, page: article.page_from, number:, article_file: (article_file if text),
               text_filename: ("#{prefix}_T1_#{short}.docx" if text), photos:,

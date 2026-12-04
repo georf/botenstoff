@@ -3,8 +3,10 @@
 # Schreibt das HTML eines Artikeltextes (ArticleText) als Word-Datei (docx) im Stil der bisherigen Zulieferungen:
 # Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz, markierter Text (mark) grün; Rubrik und
 # Zwischenüberschrift fett linksbündig; Unterschrift (siehe ArticleText.signature_size) kursiv rechtsbündig;
-# Foto-Platzhalter für die Druckerei am Ende.
-#   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam', credit_dark: false }]
+# Foto-Platzhalter für die Druckerei nach dem Absatz des Fließtextes, hinter dem das Foto im Entwurf steht
+# (paragraph wie ArticleImage#paragraph: 0 = vor dem ersten Absatz, ohne Angabe am Ende).
+#   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam', credit_dark: false,
+#               paragraph: 2 }]
 #   ArticleText::Docx.new(html, photos:).to_s # => Binärdaten der docx
 class ArticleText::Docx
   HEADING_COLOR = '538135'
@@ -50,7 +52,7 @@ class ArticleText::Docx
     @paragraphs ||= begin
       list = text_paragraphs
       mark_signature(list)
-      list + placeholder_paragraphs
+      insert_placeholders(list)
     end
   end
 
@@ -73,20 +75,30 @@ class ArticleText::Docx
   private
 
   def text_paragraphs
-    paragraphs = @fragment.children.flat_map do |node|
+    @body_positions = []
+    body_count = 0
+    @fragment.children.flat_map do |node|
       next [] unless node.element?
 
-      case node.name
-      when 'h2' then [Paragraph.new(runs: [heading_run(node.text.squish)], align: 'center', heading: true)]
-      when ArticleText::LABEL_TAG, ArticleText::SUBHEADING_TAG
-        [Paragraph.new(runs: runs_for(node, bold: true), align: 'left', heading: false)]
-      when ArticleText::SIGNATURE_TAG
-        [Paragraph.new(runs: runs_for(node, italic: true), align: 'right', heading: false)]
-      when 'ul', 'ol' then list_paragraphs(node)
-      else [Paragraph.new(runs: runs_for(node), align: 'both', heading: false)]
-      end
+      # Nummer des Absatzes im Fließtext wie in ArticleText.body_blocks (ohne Überschrift und leere Absätze)
+      body_count += 1 if node.name != 'h2' && node.text.strip.present?
+      node_paragraphs(node).reject { |paragraph| blank?(paragraph) }
+                           .each { @body_positions.push(body_count) }
     end
-    paragraphs.reject { |paragraph| paragraph.runs.all? { |run| run.text.strip.empty? && !run.break } }
+  end
+
+  def blank?(paragraph) = paragraph.runs.all? { |run| run.text.strip.empty? && !run.break }
+
+  def node_paragraphs(node)
+    case node.name
+    when 'h2' then [Paragraph.new(runs: [heading_run(node.text.squish)], align: 'center', heading: true)]
+    when ArticleText::LABEL_TAG, ArticleText::SUBHEADING_TAG
+      [Paragraph.new(runs: runs_for(node, bold: true), align: 'left', heading: false)]
+    when ArticleText::SIGNATURE_TAG
+      [Paragraph.new(runs: runs_for(node, italic: true), align: 'right', heading: false)]
+    when 'ul', 'ol' then list_paragraphs(node)
+    else [Paragraph.new(runs: runs_for(node), align: 'both', heading: false)]
+    end
   end
 
   def list_paragraphs(list)
@@ -121,6 +133,15 @@ class ArticleText::Docx
     return if count.zero? || count > list.size
 
     ((list.size - count)...list.size).each { |index| list[index] = list[index].with(align: 'right') }
+  end
+
+  # Platzhalter vor den ersten Absatz, der nach der Position des Fotos kommt; ohne Position ans Ende
+  def insert_placeholders(list)
+    before = @photos.zip(placeholder_paragraphs).group_by do |photo, _placeholder|
+      (photo[:paragraph] && @body_positions.index { |position| position > photo[:paragraph] }) || list.size
+    end
+    placeholders = ->(index) { before.fetch(index, []).map(&:last) }
+    list.each_with_index.flat_map { |paragraph, index| [*placeholders[index], paragraph] } + placeholders[list.size]
   end
 
   def placeholder_paragraphs

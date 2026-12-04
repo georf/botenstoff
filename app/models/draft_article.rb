@@ -93,6 +93,13 @@ class DraftArticle
     items
   end
 
+  # Absatznummer im Fließtext (0 = vor dem ersten Absatz), nach dem das Foto im Entwurf steht, je übergebener
+  # Verwendung (ArticleImage) in gleicher Reihenfolge – für die Foto-Platzhalter in der Zulieferung
+  def photo_positions(article_images)
+    blocks = text_blocks
+    positions(article_images, blocks.size, blocks.count { !it.author })
+  end
+
   private
 
   # verwendete Fotos mit Datei in Reihenfolge (article_images ist vorgeladen, deshalb in Ruby gefiltert)
@@ -112,13 +119,20 @@ class DraftArticle
   # { Absatznummer (0 = vor dem ersten Absatz) => [Figure, …] }
   # automatisch verteilte Fotos nur im Fließtext, nicht hinter der Autorzeile
   def figures_after_paragraph(paragraph_count, text_count)
-    automatic = usages.reject(&:paragraph)
     result = Hash.new { |hash, key| hash[key] = [] }
-    usages.each do |usage|
-      position = usage.paragraph || automatic_position(automatic.index(usage), automatic.size, text_count)
-      result[position.clamp(0, paragraph_count)].push(figure(usage))
+    usages.zip(positions(usages, paragraph_count, text_count)) do |usage, position|
+      result[position].push(figure(usage))
     end
     result
+  end
+
+  # Absatznummer je Foto (0 = vor dem ersten Absatz), in Reihenfolge von article_images
+  def positions(article_images, paragraph_count, text_count)
+    automatic = article_images.reject(&:paragraph)
+    article_images.map do |usage|
+      position = usage.paragraph || automatic_position(automatic.index(usage), automatic.size, text_count)
+      position.clamp(0, paragraph_count)
+    end
   end
 
   # gleichmäßig verteilt, nie vor dem ersten Absatz
