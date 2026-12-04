@@ -96,6 +96,21 @@ RSpec.describe DraftArticle do
     expect(draft.items.select(&:label)).to be_empty
   end
 
+  it 'uses the paragraph formats of the text instead of guessing the sections' do
+    calendar = create(:article, title: 'Seniorenkalender', layout_style: 'sections')
+    html = '<h3>Senioren</h3><h4>Januar</h4><p>Termin</p><p><strong>Februar</strong></p><p>Termin</p>' \
+           '<address>Ilka</address>'
+    create(:article_file, article: calendar, content_html: html)
+    draft = described_class.new(calendar.reload)
+    expect(draft.items.select(&:label).map(&:text)).to eq(['Senioren'])
+    expect(draft.items.select(&:author).map(&:text)).to eq(['Ilka'])
+    expect(draft.item_groups.map(&:size)).to eq([1, 5])
+
+    # Rubriken auch in anderen Artikeln
+    calendar.update!(layout_style: 'normal')
+    expect(described_class.new(calendar.reload).items.select(&:label).map(&:text)).to eq(['Senioren'])
+  end
+
   it 'falls back to the title without text' do
     other = create(:article, title: 'Ohne Text')
     draft = described_class.new(other, image_paths: {})

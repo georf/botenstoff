@@ -202,6 +202,7 @@ de:
     new:
       title: Text bearbeiten
       hint: Ihre Änderungen werden als neue Fassung gespeichert. Die bisherigen Fassungen bleiben erhalten.
+      formats_hint_html: '<strong>Enter</strong> beginnt einen neuen Absatz, <strong>Umschalt + Enter</strong> nur eine neue Zeile. Mit den Knöpfen <strong>Überschrift, Rubrik, Zwischentitel, Fließtext</strong> und <strong>Unterschrift</strong> legen Sie fest, wie der Absatz, in dem der Cursor steht, im Entwurf aussieht. Rubriken (z. B. „Senioren“) stehen über alle Spalten mit Strich, Zwischentitel (z. B. „Januar“) ohne Strich.'
       default_note: im Browser bearbeitet
       note_hint: Was haben Sie geändert? z. B. „Rechtschreibung korrigiert“
       submit: Als neue Fassung speichern

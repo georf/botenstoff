@@ -37,7 +37,8 @@ class ArticleFile < ApplicationRecord
 
   def convert!
     file.open do |tempfile|
-      html = ArticleText.convert(tempfile.path, extension: file.filename.extension_with_delimiter)
+      html = ArticleText.convert(tempfile.path, extension: file.filename.extension_with_delimiter,
+                                                sections: article.layout_sections?)
       update!(content_html: html, conversion_error: nil)
     end
   rescue ArticleText::ConversionError => e

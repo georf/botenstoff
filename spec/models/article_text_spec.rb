@@ -5,10 +5,10 @@ RSpec.describe ArticleText do
     let(:expected) do
       <<~HTML.strip
         <h2>Laternenumzug am Sportplatz</h2>
-        <p><strong>Ein Abend voller Lichter</strong></p>
+        <h4>Ein Abend voller Lichter</h4>
         <p>Am Freitag zogen <strong>über hundert</strong> Kinder mit ihren Laternen durch den Ort. <em>Der Spielmannszug</em> spielte dazu.</p>
         <p><strong>W.W.:</strong> Wie hat es Ihnen gefallen?</p>
-        <p><em>Erika Mustermann</em></p>
+        <address>Erika Mustermann</address>
       HTML
     end
 
@@ -62,6 +62,26 @@ RSpec.describe ArticleText do
     end
   end
 
+  describe '.guess_formats' do
+    let(:html) do
+      '<h2>Kalender</h2><p><strong>Senioren</strong></p><p><strong>Mittwoch, 06.01.2027</strong></p>' \
+        '<p><strong>[folgende Termine bitte in die 1. Spalte]</strong></p><p>Text</p>' \
+        '<p>Ende.<br><br><em>Ihr Bürgermeister</em></p>'
+    end
+
+    it 'turns short bold paragraphs into subheadings and the italic end into the signature' do
+      expect(described_class.guess_formats(html)).to eq(
+        '<h2>Kalender</h2><h4>Senioren</h4><p><strong>Mittwoch, 06.01.2027</strong></p>' \
+        '<p><strong>[folgende Termine bitte in die 1. Spalte]</strong></p><p>Text</p>' \
+        '<p>Ende.</p><address>Ihr Bürgermeister</address>',
+      )
+    end
+
+    it 'turns them into labels in a calendar' do
+      expect(described_class.guess_formats(html, sections: true)).to start_with('<h2>Kalender</h2><h3>Senioren</h3>')
+    end
+  end
+
   describe '.remove_photo_placeholders' do
     it 'removes old photo placeholders but keeps other instructions' do
       html = '<p>Text</p><p><strong>[hier bitte folgendes Foto einfügen:</strong></p>' \
@@ -90,6 +110,12 @@ RSpec.describe ArticleText do
         .to eq([['<p>Eins.<br><br>Zwei.</p>', '<p><em>Wolfgang Dalk</em></p>'], 1])
     end
 
+    it 'uses the signature format instead of guessing' do
+      expect(blocks('<p>Text</p><address>Ihr Bürgermeister</address><address>H.-P. Stuhr</address>').last).to eq(2)
+      expect(blocks('<p>Eins<br><br><em>Kursiv</em></p><address>Name</address>'))
+        .to eq([['<p>Eins<br><br><em>Kursiv</em></p>', '<address>Name</address>'], 1])
+    end
+
     it 'keeps other last paragraphs' do
       expect(blocks('<p>Eins <em>kursiv</em><br><strong>fett</strong></p>'))
         .to eq([['<p>Eins <em>kursiv</em><br><strong>fett</strong></p>'], 0])
@@ -106,6 +132,12 @@ RSpec.describe ArticleText do
         '<h2>Titel</h2><p>Absatz <strong>fett</strong><br>neue Zeile</p><p>Textalert(1) Link</p>' \
         '<ul><li><em>Punkt</em></li></ul><p>loser Text</p>',
       )
+    end
+
+    it 'keeps the paragraph formats and removes empty paragraphs' do
+      html = '<h3>Senioren</h3><p><br></p><h4>Januar</h4><p>Termin</p><address>Name</address><address><br></address>'
+      expect(described_class.sanitize(html))
+        .to eq('<h3>Senioren</h3><h4>Januar</h4><p>Termin</p><address>Name</address>')
     end
 
     it 'returns nil for empty text' do

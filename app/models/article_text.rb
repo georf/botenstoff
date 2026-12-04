@@ -1,19 +1,32 @@
 # frozen_string_literal: true
 
-# Text eines Artikels als schlichtes HTML: Überschrift (h2), Absätze, fett, kursiv, grün (mark), Listen.
-# Quellen sind hochgeladene Word-/odt-Dateien (Umwandlung per LibreOffice) oder der Editor Trix im Browser.
+# Text eines Artikels als schlichtes HTML: Überschrift (h2), Absätze, fett, kursiv, grün (mark), Listen und die
+# Absatzformate Rubrik (h3, im Entwurf über alle Spalten mit Strich), Zwischenüberschrift (h4) und Unterschrift
+# (address, rechtsbündig). Quellen sind hochgeladene Word-/odt-Dateien (Umwandlung per LibreOffice, die Formate
+# werden dabei geraten) oder der Editor Trix im Browser (Formate von Hand).
+# Texte ohne diese Formate (ältere Fassungen) werden wie früher gedeutet: kurze, ganz fette Absätze sind im Kalender
+# Rubriken, kurze, ganz kursive Absätze am Ende die Unterschrift.
 module ArticleText
-  TAGS = %w[h2 p br strong em mark ul ol li].freeze
-  BLOCK_TAGS = %w[h2 p ul ol].freeze
+  LABEL_TAG = 'h3'
+  SUBHEADING_TAG = 'h4'
+  SIGNATURE_TAG = 'address'
+  TAGS = ['h2', LABEL_TAG, SUBHEADING_TAG, SIGNATURE_TAG, 'p', 'br', 'strong', 'em', 'mark', 'ul', 'ol', 'li'].freeze
+  BLOCK_TAGS = ['h2', LABEL_TAG, SUBHEADING_TAG, SIGNATURE_TAG, 'p', 'ul', 'ol'].freeze
+  # Absätze mit Text (für Textvergleich und reinen Text)
+  TEXT_SELECTOR = ['h2', LABEL_TAG, SUBHEADING_TAG, SIGNATURE_TAG, 'p', 'li'].join(', ')
   MAX_HEADING_LENGTH = 200
+  MAX_LABEL_LENGTH = 80
+  # Termine („Sonntag, 27.12.2026“) sind keine Rubriken, auch wenn sie allein und fett in der Zeile stehen
+  DATE_PATTERN = /\d{1,2}\.\s?\d{1,2}\.|\b(?:Mon|Diens|Donners|Frei|Sams|Sonn)tag\b|\bMittwoch\b/
   MAX_SIGNATURE_LENGTH = 80
   MAX_SIGNATURE_LINES = 3
   CONVERSION_TIMEOUT = 120
 
   class ConversionError < StandardError; end
 
-  # Wandelt eine Datei (doc, docx, odt) in schlichtes HTML um.
-  def self.convert(path, extension:)
+  # Wandelt eine Datei (doc, docx, odt) in schlichtes HTML um; sections: Veranstaltungskalender (kurze fette Absätze
+  # werden Rubriken statt Zwischenüberschriften)
+  def self.convert(path, extension:, sections: false)
     Dir.mktmpdir('botenstoff-text') do |dir|
       source = File.join(dir, "text#{extension.downcase}")
       FileUtils.cp(path, source)
@@ -24,7 +37,7 @@ module ArticleText
       html = from_libreoffice_html(File.read(html_path, encoding: 'UTF-8'))
       raise ConversionError, 'Die Datei enthält keinen Text.' if text_blank?(html)
 
-      html
+      guess_formats(html, sections:)
     end
   end
 
@@ -69,7 +82,8 @@ module ArticleText
     # Trix-Absätze ohne eigenes Tag (div) werden zu p
     fragment.css('div').each { |div| div.name = 'p' }
     fragment.children.to_a.each { |node| wrap_loose_node(node) }
-    fragment.css('p, h2, li').each { |node| node.remove if node.text.strip.empty? && node.css('br').empty? }
+    # leere Absätze (Trix: zweimal Enter) fallen weg
+    fragment.css(TEXT_SELECTOR).each { |node| node.remove if node.text.strip.empty? }
     result = fragment.to_html.strip
     text_blank?(result) ? nil : result
   end
@@ -99,21 +113,30 @@ module ArticleText
     end
   end
 
-  # Anzahl der Absätze am Ende, die zur Unterschrift gehören (rechtsbündig): kurz und ganz kursiv, höchstens drei,
-  # z. B. „Ihr Bürgermeister“ / „Hans-Peter Stuhr“ oder „Constance Beiersdorf“ / „Kita-Leitung“
+  # Anzahl der Absätze am Ende, die zur Unterschrift gehören (rechtsbündig): im Format Unterschrift (address) oder,
+  # wenn der Text das Format nicht nutzt, kurz und ganz kursiv, höchstens drei, z. B. „Ihr Bürgermeister“ /
+  # „Hans-Peter Stuhr“ oder „Constance Beiersdorf“ / „Kita-Leitung“
   def self.signature_size(nodes)
+    if nodes.any? { |node| node.name == SIGNATURE_TAG }
+      return nodes.reverse.take_while { |node| node.name == SIGNATURE_TAG }.size
+    end
+
     nodes.reverse.take_while { |node| signature?(node) }.size.clamp(0, MAX_SIGNATURE_LINES)
   end
 
   def self.signature?(node)
+    return true if node.name == SIGNATURE_TAG
+
     text = node.text.squish
     italic = node.css('em, i').map { |em| em.text.squish }.join(' ').squish
     node.name == 'p' && text.present? && text.length <= MAX_SIGNATURE_LENGTH && text == italic
   end
 
   # Steht die Unterschrift nach einem Zeilenumbruch im letzten Absatz („… Text.<br><br><em>Name</em>“, so entsteht
-  # es im Editor), wird sie ein eigener Absatz. Verändert das übergebene Fragment.
+  # es in älteren Fassungen aus dem Editor), wird sie ein eigener Absatz. Verändert das übergebene Fragment.
   def self.separate_signature(fragment)
+    return if fragment.at_css(SIGNATURE_TAG)
+
     last = fragment.children.to_a.rfind(&:element?)
     return unless last&.name == 'p'
 
@@ -135,6 +158,44 @@ module ArticleText
     node && ((node.element? && node.name == 'br') || (node.text? && node.text.strip.empty?))
   end
 
+  # Rubrik oder Zwischenüberschrift nach den alten Regeln: kurzer Absatz, ganz fett, ohne Zeilenumbruch, ohne grüne
+  # Stellen, ohne Datum (Termine) und keine Anweisung an die Druckerei („[folgende Termine …]“)
+  def self.label_candidate?(node)
+    text = node.text.squish
+    bold = node.css('strong, b').map { |strong| strong.text.squish }.join(' ').squish
+    node.name == 'p' && text.present? && text.length <= MAX_LABEL_LENGTH && text == bold &&
+      node.css('br, mark').empty? && !text.match?(DATE_PATTERN) && !text.start_with?('[')
+  end
+
+  # nutzt der Text die Formate Rubrik oder Zwischenüberschrift? Sonst werden Rubriken geraten (label_candidate?).
+  def self.heading_formats?(nodes) = nodes.any? { |node| [LABEL_TAG, SUBHEADING_TAG].include?(node.name) }
+
+  # Formate nach den alten Regeln setzen (beim Umwandeln von Word-Dateien): kurze fette Absätze werden Rubrik
+  # (Kalender) bzw. Zwischenüberschrift, die kursiven Absätze am Ende Unterschrift. Die Redaktion korrigiert im Editor.
+  def self.guess_formats(html, sections: false)
+    fragment = Nokogiri::HTML5.fragment(html.to_s)
+    separate_signature(fragment)
+    nodes = fragment.children.select { |node| node.element? && node.text.strip.present? }
+    nodes.last(signature_size(nodes)).each do |node|
+      next unless node.name == 'p'
+
+      node.name = SIGNATURE_TAG
+      # kursiv ist in der Unterschrift schon das Format
+      unwrap(node, 'em, i')
+    end
+    nodes.each do |node|
+      next unless label_candidate?(node)
+
+      node.name = sections ? LABEL_TAG : SUBHEADING_TAG
+      unwrap(node, 'strong, b')
+    end
+    fragment.to_html
+  end
+
+  def self.unwrap(node, selector)
+    node.css(selector).each { |child| child.replace(child.children) }
+  end
+
   def self.heading(html)
     Nokogiri::HTML5.fragment(html.to_s).at_css('h2')&.text&.squish.presence
   end
@@ -144,7 +205,7 @@ module ArticleText
   end
 
   def self.plain_text(html)
-    Nokogiri::HTML5.fragment(html.to_s).css('h2, p, li').map { |node| node.text.squish }.join("\n\n")
+    Nokogiri::HTML5.fragment(html.to_s).css(TEXT_SELECTOR).map { |node| node.text.squish }.join("\n\n")
   end
 
   class << self

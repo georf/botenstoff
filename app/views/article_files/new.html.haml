@@ -3,6 +3,7 @@
 = render 'shared/back', path: article_path(@article, anchor: 'texte'), label: @article.title
 %h1= t('.title')
 %p.lead= t('.hint')
+%p= t('.formats_hint_html')
 .row.g-5
   .col-xl-7
     = simple_form_for [@article, @article_file] do |f|

@@ -94,7 +94,8 @@ class ArticleText::Diff
 
   # Wörter und Leerraum als eigene Token, Absätze als PARAGRAPH
   def tokenize(html)
-    blocks = Nokogiri::HTML5.fragment(html.to_s).css('h2, p, li').map { |node| node.text.squish }.compact_blank
+    nodes = Nokogiri::HTML5.fragment(html.to_s).css(ArticleText::TEXT_SELECTOR)
+    blocks = nodes.map { |node| node.text.squish }.compact_blank
     blocks.each_with_index.flat_map do |text, index|
       tokens = text.scan(/\S+|\s+/)
       index.zero? ? tokens : [PARAGRAPH, *tokens]

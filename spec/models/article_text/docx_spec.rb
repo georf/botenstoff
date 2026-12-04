@@ -43,7 +43,7 @@ RSpec.describe ArticleText::Docx do
       file.flush
       back = ArticleText.convert(file.path, extension: '.docx')
       expect(back).to start_with('<h2>Laternenumzug</h2>')
-      expect(back).to include('<strong>Freitag</strong>', '<em>Erika Mustermann</em>')
+      expect(back).to include('<strong>Freitag</strong>', '<address>Erika Mustermann</address>')
     end
   end
 
@@ -74,6 +74,12 @@ RSpec.describe ArticleText::Docx do
     paragraphs = described_class.new('<p>Text<br><br><em>Wolfgang Dalk</em></p>').paragraphs
     expect(paragraphs.map { |paragraph| [paragraph.runs.map(&:text).join, paragraph.align] })
       .to eq([%w[Text both], ['Wolfgang Dalk', 'right']])
+  end
+
+  it 'writes the paragraph formats' do
+    paragraphs = described_class.new('<h3>Senioren</h3><h4>Januar</h4><p>Termin</p><address>Ilka</address>').paragraphs
+    expect(paragraphs.map { |paragraph| [paragraph.runs.first.bold, paragraph.runs.first.italic, paragraph.align] })
+      .to eq([[true, false, 'left'], [true, false, 'left'], [false, false, 'both'], [false, true, 'right']])
   end
 
   it 'does not treat long or upright last paragraphs as author' do

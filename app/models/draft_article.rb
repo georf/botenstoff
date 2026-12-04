@@ -7,15 +7,12 @@ class DraftArticle
     # über alle Spalten und so groß wie die Seite
     def page? = size == 'page'
   end
-  # label: Rubrik im Kalender („Kulturverein“), steht über alle Spalten mit Strich darunter
+  # label: Rubrik („Kulturverein“), steht über alle Spalten mit Strich darunter
   Block = Data.define(:html, :author, :label) do
     def initialize(html:, author:, label: false) = super
 
     def text = Nokogiri::HTML5.fragment(html).text.squish
   end
-  MAX_LABEL_LENGTH = 80
-  # Termine („Sonntag, 27.12.2026“) sind keine Rubriken, auch wenn sie allein und fett in der Zeile stehen
-  DATE_PATTERN = /\d{1,2}\.\s?\d{1,2}\.|\b(?:Mon|Diens|Donners|Frei|Sams|Sonn)tag\b|\bMittwoch\b/
   # Satzbreite des Entwurfs wie im Heft (A4, 10 mm am Bund, 15 mm außen) und Spaltenabstand in mm
   TEXT_WIDTH_MM = 185
   COLUMN_GAP_MM = 5
@@ -101,17 +98,12 @@ class DraftArticle
   def text_blocks
     nodes = ArticleText.body_blocks(html)
     first_author = nodes.size - ArticleText.signature_size(nodes)
+    # ältere Kalendertexte ohne Absatzformate: Rubriken raten
+    guess_labels = sections? && !ArticleText.heading_formats?(nodes)
     nodes.each_with_index.map do |node, index|
-      Block.new(html: node.to_html, author: index >= first_author, label: sections? && label_node?(node))
+      label = node.name == ArticleText::LABEL_TAG || (guess_labels && ArticleText.label_candidate?(node))
+      Block.new(html: node.to_html, author: index >= first_author, label:)
     end
-  end
-
-  # Rubrik: kurzer Absatz, ganz fett, ohne Zeilenumbruch, ohne grüne Stellen und ohne Datum (Termine)
-  def label_node?(node)
-    text = node.text.squish
-    bold = node.css('strong, b').map { |strong| strong.text.squish }.join(' ').squish
-    node.name == 'p' && text.present? && text.length <= MAX_LABEL_LENGTH && text == bold &&
-      node.css('br, mark').empty? && !text.match?(DATE_PATTERN)
   end
 
   # { Absatznummer (0 = vor dem ersten Absatz) => [Figure, …] }

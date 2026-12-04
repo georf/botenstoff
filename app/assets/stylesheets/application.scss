@@ -168,11 +168,40 @@ main {
     margin-bottom: 1rem;
   }
 
+  // Rubrik (Kalender): über alle Spalten, Strich darunter
+  h3 {
+    font-family: $font-family-sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-bottom: 1px solid $body-color;
+    padding-bottom: 0.2rem;
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  // Zwischenüberschrift: fett, ohne Strich
+  h4 {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 1.25rem 0 0.5rem;
+  }
+
+  // Unterschrift
+  address {
+    font-style: italic;
+    text-align: right;
+    margin-bottom: 0;
+  }
+
   // grün hervorgehobener Text (wie die Überschriften im Heft)
   mark {
     background: none;
     color: $wappen-gruen;
     padding: 0;
+  }
+
+  > :first-child {
+    margin-top: 0;
   }
 
   p:last-child, ul:last-child, ol:last-child {
@@ -182,9 +211,21 @@ main {
 
 // Editor Trix: große Schaltflächen, Werkzeuge ohne Funktion ausgeblendet
 trix-toolbar {
+  // Überschrift steht als Text bei den Absatzformaten
   .trix-button--icon-strike, .trix-button--icon-quote, .trix-button--icon-code, .trix-button--icon-link,
-  .trix-button-group--file-tools {
+  .trix-button--icon-heading-1, .trix-button-group--file-tools {
     display: none;
+  }
+
+  // auf schmalen Bildschirmen umbrechen statt seitlich scrollen
+  .trix-button-row {
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+  }
+
+  .trix-button.trix-button--format {
+    padding: 0 0.6rem;
+    font-size: 0.95rem;
   }
 
   .trix-button {
@@ -206,6 +247,14 @@ trix-editor.article-text {
   // Abstände wie in der Ansicht (trix.css setzt sie zurück)
   p, ul, ol {
     margin-bottom: 1rem;
+  }
+
+  h3 {
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  h4 {
+    margin: 1.25rem 0 0.5rem;
   }
 
   h2 {

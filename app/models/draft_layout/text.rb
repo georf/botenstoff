@@ -2,7 +2,7 @@
 
 require 'text/hyphen'
 
-# Absatz-HTML aus ArticleText (p, ul, ol mit strong, em, mark, br) als Textstücke für Prawn
+# Absatz-HTML aus ArticleText (p, h3, h4, address, ul, ol mit strong, em, mark, br) als Textstücke für Prawn
 # ({ text:, styles:, color: }), mit weichen Trennstrichen (U+00AD) für die Silbentrennung.
 module DraftLayout::Text
   SOFT_HYPHEN = "\u00AD"
@@ -22,7 +22,16 @@ module DraftLayout::Text
         trim([{ text: bullet }, *fragments(item)])
       end
     else
-      [trim(fragments(node))]
+      [trim(fragments(node, styles: block_styles(node)))]
+    end
+  end
+
+  # Rubrik und Zwischenüberschrift fett, Unterschrift kursiv
+  def self.block_styles(node)
+    case node.name
+    when ArticleText::LABEL_TAG, ArticleText::SUBHEADING_TAG then [:bold]
+    when ArticleText::SIGNATURE_TAG then [:italic]
+    else []
     end
   end
 

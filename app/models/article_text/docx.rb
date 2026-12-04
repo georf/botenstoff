@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # Schreibt das HTML eines Artikeltextes (ArticleText) als Word-Datei (docx) im Stil der bisherigen Zulieferungen:
-# Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz, markierter Text (mark) grün; Unterschrift
-# (kurze, kursive Absätze am Ende, siehe ArticleText.signature_size) rechtsbündig; Foto-Platzhalter für die
-# Druckerei am Ende.
+# Überschrift grün, fett, kursiv, zentriert; Fließtext Blocksatz, markierter Text (mark) grün; Rubrik und
+# Zwischenüberschrift fett linksbündig; Unterschrift (siehe ArticleText.signature_size) kursiv rechtsbündig;
+# Foto-Platzhalter für die Druckerei am Ende.
 #   photos = [{ filename: 'Seite03_Beitrag2_F1_Ferienspiele.jpg', photographer: 'Uta Facklam', credit_dark: false }]
 #   ArticleText::Docx.new(html, photos:).to_s # => Binärdaten der docx
 class ArticleText::Docx
@@ -78,6 +78,10 @@ class ArticleText::Docx
 
       case node.name
       when 'h2' then [Paragraph.new(runs: [heading_run(node.text.squish)], align: 'center', heading: true)]
+      when ArticleText::LABEL_TAG, ArticleText::SUBHEADING_TAG
+        [Paragraph.new(runs: runs_for(node, bold: true), align: 'left', heading: false)]
+      when ArticleText::SIGNATURE_TAG
+        [Paragraph.new(runs: runs_for(node, italic: true), align: 'right', heading: false)]
       when 'ul', 'ol' then list_paragraphs(node)
       else [Paragraph.new(runs: runs_for(node), align: 'both', heading: false)]
       end
