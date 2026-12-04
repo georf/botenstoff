@@ -67,7 +67,7 @@ class DraftArticle
 
   # alle Fotos in Reihenfolge F1, F2, … (für „Fotos rechts“)
   def figures
-    article.article_images.select { |usage| @image_paths.key?(usage.image_id) }.map { |usage| figure(usage) }
+    usages.map { |usage| figure(usage) }
   end
 
   # items in Gruppen für die Spalten: Fotos über die ganze Seite und Rubriken stehen allein, der Text davor und
@@ -95,6 +95,9 @@ class DraftArticle
 
   private
 
+  # verwendete Fotos mit Datei in Reihenfolge (article_images ist vorgeladen, deshalb in Ruby gefiltert)
+  def usages = article.article_images.select { |usage| usage.used? && @image_paths.key?(usage.image_id) }
+
   def text_blocks
     nodes = ArticleText.body_blocks(html)
     first_author = nodes.size - ArticleText.signature_size(nodes)
@@ -114,7 +117,6 @@ class DraftArticle
   # { Absatznummer (0 = vor dem ersten Absatz) => [Figure, …] }
   # automatisch verteilte Fotos nur im Fließtext, nicht hinter der Autorzeile
   def figures_after_paragraph(paragraph_count, text_count)
-    usages = article.article_images.select { |usage| @image_paths.key?(usage.image_id) }
     automatic = usages.reject(&:paragraph)
     result = Hash.new { |hash, key| hash[key] = [] }
     usages.each do |usage|

@@ -51,6 +51,21 @@ RSpec.describe 'Article images' do
     expect(usage.reload).to have_attributes(size: 'large', credit_style: 'dark')
   end
 
+  it 'marks an image as unused and uses it again' do
+    usage = article.article_images.sole
+    patch article_image_path(usage), params: { article_image: { used: 'false' } }
+    expect(response).to redirect_to(article_path(article, anchor: "bild-#{usage.id}"))
+    expect(usage.reload.used).to be(false)
+    get article_path(article)
+    expect(response.body).to include('Nicht verwendet', 'Wieder verwenden')
+    expect(response.body).not_to include('Bild F1')
+
+    patch article_image_path(usage), params: { article_image: { used: 'true' } }
+    expect(usage.reload.used).to be(true)
+    get article_path(article)
+    expect(response.body).to include('Bild F1', 'Nicht verwenden')
+  end
+
   it 'changes the order' do
     second = create(:image, article:)
     patch move_article_image_path(article.article_images.last, direction: :up)

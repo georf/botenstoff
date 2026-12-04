@@ -17,9 +17,15 @@ class ArticleImagesController < ApplicationController
     end
   end
 
-  # Position im Text, Platzierung, Größe und Fotonachweis für den Entwurf (Position leer = automatisch)
+  # Position im Text, Platzierung, Größe und Fotonachweis für den Entwurf (Position leer = automatisch);
+  # used allein schaltet nur „verwenden / nicht verwenden“ um
   def update
     attributes = params.fetch(:article_image, {})
+    if attributes.key?(:used)
+      @article_image.update!(used: ActiveModel::Type::Boolean.new.cast(attributes[:used]))
+      return redirect_to article_path(@article_image.article, anchor: "bild-#{@article_image.id}"), notice: t('.done')
+    end
+
     @article_image.update!(paragraph: attributes[:paragraph].presence,
                            placement: attributes[:placement].presence || @article_image.placement,
                            size: attributes[:size].presence || @article_image.size,

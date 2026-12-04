@@ -98,7 +98,7 @@ class PrintDelivery
     short = article.file_short_name
     article_file = article.article_files.first
     text = article_file&.content_html.present?
-    photos = article.article_images.each_with_index.filter_map do |article_image, index|
+    photos = article.article_images.select(&:used?).each_with_index.filter_map do |article_image, index|
       version = article_image.image.image_versions.first
       next unless version
 

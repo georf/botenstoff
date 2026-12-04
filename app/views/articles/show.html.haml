@@ -65,9 +65,10 @@
       - else
         %p.text-body-secondary= t('.images_order_hint')
         .row.row-cols-1.row-cols-md-2.row-cols-lg-3.row-cols-xl-2.g-4
+          - used_numbers = @article_images.select(&:used?).each_with_index.to_h { |usage, index| [usage.id, index + 1] }
           - @article_images.each_with_index do |article_image, index|
             .col{ id: "bild-#{article_image.id}" }= render 'images/card', image: article_image.image, article_image:,
-              number: index + 1, last: index == @article_images.size - 1
+              number: used_numbers[article_image.id], first: index.zero?, last: index == @article_images.size - 1
       - if can?(:create, Image)
         .card.mt-4
           .card-body

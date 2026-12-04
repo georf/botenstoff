@@ -20,9 +20,12 @@ class Article < ApplicationRecord
   has_many :article_files, -> { order(created_at: :desc, id: :desc) }, dependent: :destroy, inverse_of: :article
   # eigene Bilder (hier hochgeladen)
   has_many :images, -> { order(:created_at, :id) }, dependent: :destroy, inverse_of: :article
-  # alle im Artikel verwendeten Bilder (eigene und übernommene) in Reihenfolge F1, F2, …
+  # alle Bilder im Artikel (eigene und übernommene, auch nicht verwendete) in Reihenfolge F1, F2, …
   has_many :article_images, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :article
-  has_many :used_images, through: :article_images, source: :image
+  # davon die, die in Entwurf und Zulieferung kommen (ohne die als „nicht verwenden“ markierten)
+  has_many :used_article_images, -> { used.order(:position, :id) }, class_name: 'ArticleImage',
+                                                                    inverse_of: :article, dependent: nil
+  has_many :used_images, through: :used_article_images, source: :image
 
   auto_strip_attributes :title, :short_name
 

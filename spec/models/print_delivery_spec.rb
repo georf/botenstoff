@@ -25,6 +25,14 @@ RSpec.describe PrintDelivery do
     expect(delivery.folder_name).to eq('Dorfbote_03_2026')
   end
 
+  it 'leaves out unused images and numbers only the used ones' do
+    ferien.article_images.first.update!(used: false)
+    photos = described_class.new(issue).entries.last.photos
+    expect(photos.map(&:filename)).to eq(%w[Seite03_Beitrag2_F1_Ferienlaune.jpg])
+    expect(photos.map { it.version.file.filename.to_s }).to eq(%w[klein.jpg])
+    expect(ferien.reload.used_images.size).to eq(1)
+  end
+
   it 'collects warnings' do
     expect(delivery.warnings).to include('Noch leere Seiten: 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 und 16',
                                          '„Noch offen“ ist nicht im Seitenplan und wird nicht mitgeliefert.')

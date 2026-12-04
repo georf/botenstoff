@@ -13,6 +13,9 @@ class ArticleImage < ApplicationRecord
   belongs_to :article, touch: true
   belongs_to :image
 
+  # used: false = Bild bleibt im Artikel, kommt aber nicht in Entwurf, Vorschau und Zulieferung an die Druckerei
+  scope :used, -> { where(used: true) }
+
   before_validation { self.position ||= (article&.article_images&.maximum(:position) || 0) + 1 }
   validate :same_issue
   validates :paragraph, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true

@@ -28,6 +28,13 @@ RSpec.describe DraftArticle do
                                       'Erika Mustermann'])
   end
 
+  it 'leaves out unused images' do
+    article.article_images.find_by(image: images[0]).update!(used: false)
+    draft = described_class.new(article.reload, image_paths: paths)
+    expect(item_labels(draft)).to eq(['Eins', 'Zwei', "bild-#{images[1].id}", 'Drei', 'Vier', 'Erika Mustermann'])
+    expect(draft.figures.map { it.path[/bild-\d+/] }).to eq(["bild-#{images[1].id}"])
+  end
+
   it 'places images after the chosen paragraph' do
     article.article_images.find_by(image: images[1]).update!(paragraph: 0)
     article.article_images.find_by(image: images[0]).update!(paragraph: 99)

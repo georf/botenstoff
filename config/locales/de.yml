@@ -142,7 +142,9 @@ de:
       planned: 'Seite %{page} · Beitrag %{number} ·'
       unplanned: 'Noch nicht im Seitenplan ·'
       page_plan: Seitenplan
-      images_order_hint: Die Reihenfolge (F1, F2, …) bestimmt die Dateinamen für die Druckerei.
+      images_order_hint: >-
+        Die Reihenfolge (F1, F2, …) bestimmt die Dateinamen für die Druckerei. Nicht verwendete Bilder bleiben im
+        Artikel, zählen aber nicht mit.
       borrow_image: Bild aus einem anderen Artikel verwenden
       borrow_image_hint: z. B. für die Titelfotos auf Seite 1. Das Bild bleibt in seinem Artikel und wird hier zusätzlich verwendet.
       borrow_image_label: Bild auswählen
@@ -222,6 +224,10 @@ de:
       too_small: 'Bild ist zu klein (längste Seite unter %{min} Pixel)'
     card:
       number: 'Bild F%{number}'
+      unused: Nicht verwendet
+      unused_hint: Das Bild bleibt im Artikel, kommt aber nicht in den Entwurf und nicht in die Zulieferung an die Druckerei.
+      unuse: Nicht verwenden
+      use: Wieder verwenden
       up: nach vorne
       down: nach hinten
       borrowed_from: 'Übernommen aus:'

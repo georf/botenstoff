@@ -201,7 +201,7 @@ class DraftRenderer
   # verkleinerte Bilder (1000 px, JPEG) statt Originalen: reicht für den Entwurf und hält das PDF klein
   def image_paths
     @image_paths ||= begin
-      images = page_plan.planned.flat_map(&:article_images).map(&:image).index_by(&:id)
+      images = page_plan.planned.flat_map(&:article_images).select(&:used?).map(&:image).index_by(&:id)
       ImagePaths.new { |id| images[id]&.then { image_path(it) } }
     end
   end

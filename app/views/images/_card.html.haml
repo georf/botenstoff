@@ -1,12 +1,16 @@
 - version = image.latest_version
 - article_image = local_assigns[:article_image]
-.card.h-100{ class: image.problems? ? 'border-warning border-3' : '' }
+.card.h-100{ class: [('border-warning border-3' if image.problems? && article_image&.used? != false),
+  ('image-unused' if article_image&.used? == false)] }
   - if article_image
     .card-header.d-flex.justify-content-between.align-items-center.gap-2
-      %strong.fs-5= t('images.card.number', number:)
+      - if article_image.used?
+        %strong.fs-5= t('images.card.number', number:)
+      - else
+        %strong.fs-5.text-body-secondary= t('images.card.unused')
       - if can?(:update, article_image)
         .btn-group
-          - unless number == 1
+          - unless local_assigns[:first]
             = button_to '↑', move_article_image_path(article_image, direction: :up), method: :patch,
               class: 'btn btn-outline-secondary', title: t('images.card.up'), form: { class: 'd-inline' }
           - unless local_assigns[:last]
@@ -27,7 +31,9 @@
       .mt-1
         = t('images.card.borrowed_from')
         = link_to image.article.title, article_path(image.article, anchor: 'bilder')
-    - if article_image && can?(:update, article_image) && @paragraph_options
+    - if article_image && !article_image.used?
+      %p.mt-2.mb-0.text-body-secondary= t('images.card.unused_hint')
+    - if article_image&.used? && can?(:update, article_image) && @paragraph_options
       = form_with model: article_image, class: 'mt-2' do |f|
         = f.label :paragraph, t('images.card.position'), class: 'form-label mb-1'
         = f.select :paragraph, image_position_options(@paragraph_options), {}, class: 'form-select mb-2'
@@ -43,6 +49,10 @@
           = f.submit t('images.card.position_save'), class: 'btn btn-outline-primary'
     .d-flex.flex-wrap.gap-2.mt-2
       = link_to t('images.card.open'), image_path(image), class: 'btn btn-outline-primary'
+      - if article_image && can?(:update, article_image)
+        = button_to t(article_image.used? ? 'images.card.unuse' : 'images.card.use'), article_image_path(article_image),
+          method: :patch, params: { 'article_image[used]' => !article_image.used? },
+          class: 'btn btn-outline-secondary', form: { class: 'd-inline' }
       - if article_image&.borrowed? && can?(:destroy, article_image)
         = button_to t('images.card.remove'), article_image_path(article_image), method: :delete,
           class: 'btn btn-outline-danger', form: { data: { turbo_confirm: t('images.card.remove_confirm') } }
