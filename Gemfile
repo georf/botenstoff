@@ -22,7 +22,6 @@ gem 'rails-i18n' # german translations of rails
 gem 'cancancan' # abilities
 gem 'generated_schema_validations' # validate models by schema
 gem 'auto_strip_attributes' # remove whitespaces and change to nil
-gem 'valid_email2' # validate emails
 gem 'image_processing' # active storage variants
 gem 'prawn' # Entwurf-PDF (Satz in Ruby)
 gem 'text-hyphen' # Silbentrennung für den Entwurf

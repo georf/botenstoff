@@ -62,6 +62,9 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [:id]
 
+  # E-Mail-Adressen per DNS prüfen, siehe EmailValidator
+  config.x.email_dns_check = true
+
   # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [
   #   "example.com",     # Allow requests from example.com

@@ -9,7 +9,7 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(email) { email.strip.downcase }
   auto_strip_attributes :name
 
-  validates :email_address, 'valid_email_2/email': true
+  validates :email_address, email: true
   validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, allow_nil: true
 
   schema_validations

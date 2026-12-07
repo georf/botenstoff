@@ -423,6 +423,8 @@ de:
       done: Der Benutzer wurde gespeichert.
   errors:
     back: Zur Startseite
+    messages:
+      email_domain_without_mail: hat eine Domain, die keine E-Mails annimmt
     not_found:
       title: Seite nicht gefunden
       text: Diese Seite gibt es nicht (mehr).

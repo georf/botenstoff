@@ -56,6 +56,8 @@ module Botenstoff
     # files are only delivered by our own controllers (login required), see FileDelivery
     config.active_storage.draw_routes = false
 
+    # E-Mail-Adressen per DNS prüfen (MX-, A- oder AAAA-Eintrag), nur in production an, siehe EmailValidator
+    config.x.email_dns_check = false
     config.x.debug_email_address = ENV.fetch('DEBUG_EMAIL_ADDRESS', 'georf@georf.de')
     # LibreOffice wandelt hochgeladene Texte (doc, docx, odt) in HTML um, siehe ArticleText
     config.x.soffice_path = ENV.fetch('SOFFICE_PATH', 'soffice')
