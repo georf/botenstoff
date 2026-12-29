@@ -264,6 +264,8 @@ RSpec/DuplicatedMetadata:
   Enabled: true
 RSpec/EmptyExampleGroup:
   Enabled: false
+RSpec/EmptyLineAfterSharedInclusion:
+  Enabled: true
 RSpec/EmptyMetadata:
   Enabled: true
 RSpec/EmptyOutput:
@@ -342,6 +344,8 @@ RSpecRails/AvoidSetupHook:
   Enabled: true
 RSpecRails/FileFixture:
   Enabled: true
+  Exclude:
+  - spec/factories/**/* # file_fixture ist in Factories nicht verfügbar
 RSpecRails/HaveHttpStatus:
   Enabled: true
 RSpecRails/HttpStatusNameConsistency:
@@ -353,6 +357,8 @@ RSpecRails/MinitestAssertions:
 RSpecRails/NegationBeValid:
   Enabled: true
 RSpecRails/ReceivePerformLater:
+  Enabled: true
+RSpecRails/Timecop:
   Enabled: true
 RSpecRails/TravelAround:
   Enabled: true

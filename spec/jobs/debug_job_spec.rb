@@ -8,7 +8,7 @@ RSpec.describe DebugJob do
   it 'runs without a mail when nothing happened' do
     job = described_class.new
     allow(job).to receive(:send_message)
-    empty_log = Rails.root.join('spec/fixtures/files/empty.log').to_s
+    empty_log = file_fixture('empty.log').to_s
     allow(RailsLogParser::Parser).to receive(:log_path).and_return(empty_log)
     expect { job.perform_now }.not_to raise_error
     expect(job).not_to have_received(:send_message)
